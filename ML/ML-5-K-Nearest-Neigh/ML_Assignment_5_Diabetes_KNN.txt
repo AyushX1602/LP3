@@ -91,3 +91,184 @@ print('First test prediction:', 'Diabetes' if pred[0] == 1 else 'No diabetes')
 # Q: What is a false negative? A: Actual class 1 predicted as class 0.
 # Q: What is supervised learning? A: Learning from labeled examples.
 # Q: Why split data? A: To evaluate on previously unseen examples.
+
+# ============== IMPORTANT CODE EXPLANATION ==============
+
+# pd.read_csv('diabetes.csv'):
+# Loads the diabetes dataset into a Pandas DataFrame.
+
+# data.shape:
+# Returns the number of rows and columns.
+
+# data.head():
+# Displays the first five records.
+
+# data.isnull().sum():
+# Counts missing values in each column.
+
+# data[cols].replace(0, np.nan):
+# Replaces zero values in selected medical measurements
+# with NaN (missing value).
+# Zero pregnancies are valid, so they are not replaced.
+
+# X = data.drop('Outcome', axis=1):
+# Stores input features by removing the target column.
+# axis=1 means column-wise operation.
+
+# y = data['Outcome']:
+# Stores the target labels.
+# 0 = No diabetes.
+# 1 = Diabetes.
+
+# train_test_split():
+# Splits the dataset into training and testing data.
+
+# test_size=0.2:
+# 80% training and 20% testing.
+
+# random_state=0:
+# Ensures reproducible data splitting.
+
+# SimpleImputer(strategy='mean'):
+# Replaces missing values with the mean of the
+# corresponding training feature.
+
+# StandardScaler():
+# Brings features to comparable numerical scales.
+# Formula: z = (x - mean) / standard deviation.
+# Important because KNN depends on distances.
+
+# KNeighborsClassifier(n_neighbors=5):
+# Creates a KNN classifier using five nearest neighbors.
+
+# make_pipeline():
+# Combines imputation, scaling and KNN into one model.
+# Preprocessing is fitted only on training data.
+
+# knn.fit(X_train, y_train):
+# Fits preprocessing and stores labeled training samples.
+
+# knn.predict(X_test):
+# Predicts classes for unseen testing samples.
+
+
+# ================= KNN ALGORITHM =================
+
+# 1. Calculate distances from the new sample.
+# 2. Find the five nearest training samples.
+# 3. Count the votes of each class.
+# 4. Predict the majority class.
+
+# Example:
+# Five neighbors have labels: 1, 0, 1, 1, 0.
+# Prediction = 1 (Diabetes).
+
+# Euclidean distance:
+# Distance = sqrt(sum((x - y)^2))
+
+
+# ================= EVALUATION METRICS =================
+
+# confusion_matrix(y_test, pred):
+# Compares actual and predicted labels.
+
+# Confusion Matrix:
+# [[TN, FP],
+#  [FN, TP]]
+
+# TP: Diabetes correctly predicted.
+# TN: No diabetes correctly predicted.
+# FP: No diabetes incorrectly predicted as diabetes.
+# FN: Diabetes incorrectly predicted as no diabetes.
+
+# accuracy_score():
+# Accuracy = (TP + TN) / Total predictions.
+
+# 1 - accuracy:
+# Calculates the proportion of incorrect predictions.
+
+# precision_score():
+# Precision = TP / (TP + FP).
+
+# recall_score():
+# Recall = TP / (TP + FN).
+
+# f1_score():
+# F1 = 2 * Precision * Recall / (Precision + Recall).
+
+# zero_division=0:
+# Returns zero when a metric has division by zero.
+
+# pred[0]:
+# Retrieves the first test prediction.
+
+# 'Diabetes' if pred[0] == 1 else 'No diabetes':
+# Converts the numeric prediction into readable text.
+
+
+# ================= IMPORTANT VIVA =================
+
+# Q: Which type of machine learning is used?
+# A: Supervised Learning.
+
+# Q: Which type of classification is used?
+# A: Binary classification.
+
+# Q: What is KNN?
+# A: K-Nearest Neighbors, which classifies data using
+#    majority voting among nearest training samples.
+
+# Q: What is K in this program?
+# A: 5.
+
+# Q: Why choose an odd K?
+# A: To reduce voting ties in binary classification.
+
+# Q: Why is KNN called a lazy learner?
+# A: It stores training samples and performs most
+#    neighbor computations during prediction.
+
+# Q: What is imputation?
+# A: Replacing missing values with suitable values.
+
+# Q: Why use mean imputation?
+# A: To replace missing values without deleting rows.
+
+# Q: Why use StandardScaler?
+# A: To prevent large-scale features from dominating
+#    distance calculations.
+
+# Q: What is a pipeline?
+# A: A sequence of preprocessing and model operations.
+
+# Q: What is data leakage?
+# A: When testing information improperly influences
+#    model training or evaluation.
+
+# Q: What happens if K is too small?
+# A: The model may become sensitive to noise.
+
+# Q: What happens if K is too large?
+# A: The model may ignore important local patterns.
+
+# Q: What is a false negative here?
+# A: A diabetic sample predicted as non-diabetic.
+
+# Q: What is the target column?
+# A: Outcome.
+
+# Q: Can this model replace medical diagnosis?
+# A: No. It is an educational classification model.
+
+
+# ================= ACTUAL RESULT =================
+
+# Accuracy: 77.92%
+# Error Rate: 22.08%
+# Precision: 63.27%
+# Recall: 65.96%
+# F1 Score: 64.58%
+
+# MEMORY TRICK:
+# Load -> Replace Zeros -> Split -> Impute -> Scale
+# -> KNN -> Predict -> Evaluate.

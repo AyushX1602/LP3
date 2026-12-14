@@ -1,0 +1,93 @@
+// Fibonacci - Recursive version
+// Read the inline explanations and the theory/viva below.
+
+#include <iostream>  // Provides cin, cout and endl.
+using namespace std;  // Use standard library names without std::.
+
+int recSteps = 0;  // Shared counter for all recursive calls.
+
+int fib(int n) {  // Function that returns Fibonacci number F(n).
+    recSteps++;  // Count this function call, including base cases.
+    if (n <= 1)  // Base case: stop at index 0 or 1.
+        return n;  // Return F(0)=0 or F(1)=1.
+    return fib(n - 1) + fib(n - 2);  // Add the previous two Fibonacci numbers recursively.
+}
+
+int main() {  // Program execution starts here.
+    int n;  // Store the requested Fibonacci index.
+    cout << "Enter Fibonacci index (0 to 30): ";  // Ask the user for input.
+    if (!(cin >> n) || n < 0 || n > 30) {  // Read integer; reject failed input or out-of-range index.
+        cout << "Invalid input!" << endl;  // Display an error message.
+        return 0;  // End the program.
+    }
+    int result = fib(n);  // Call the recursive function and save its answer.
+    cout << "Recursive Fibonacci: " << result << endl;  // Display the recursive result.
+    cout << "Recursive Steps: " << recSteps << endl;  // Display the number of recursive calls.
+    return 0;  // End the program.
+}
+
+/*
+LINE-BY-LINE EXPLANATION:
+#include <iostream> : Provides cin, cout and endl for input and output.
+using namespace std; : Allows standard library names without std::.
+int main() : The program starts here.
+int n; : Stores the Fibonacci index entered by the user.
+cout << "Enter..." : Displays the input prompt.
+if (!(cin >> n) || n < 0 || n > 30) : Rejects failed integer input
+    and indices outside 0 to 30. || means OR; ! means NOT.
+    Basic integer extraction is intentional: 2.5 may be read as 2.
+cout << "Invalid input!" << endl; : Prints the error and a newline.
+return 0; (inside if) : Ends the program if input is invalid.
+
+int recSteps = 0; : Global variable shared by all recursive calls.
+int fib(int n) : Function taking an integer index and returning F(n).
+recSteps++; : Increments the counter once for every function call.
+if (n <= 1) : Base case; stops recursion for valid indices 0 and 1.
+return n; : Returns 0 for F(0) and 1 for F(1).
+return fib(n - 1) + fib(n - 2); : Calls the same function for
+    the previous two indices and returns their sum.
+int result = fib(n); : Starts recursion and saves the answer.
+cout << "Recursive Fibonacci: " << result << endl; : Prints F(n).
+cout << "Recursive Steps: " << recSteps << endl; : Prints total calls.
+
+return 0; (end of main) : Ends the program successfully.
+{ and } : Mark the beginning and end of a function or code block.
+; : Ends a C++ statement. Blank lines improve readability.
+
+THEORY:
+Fibonacci series: Each number is the sum of the previous two.
+F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2).
+Example: 0, 1, 1, 2, 3, 5, 8, 13.
+n is the index, so F(5)=5 and the series from F(0) to F(5) has 6 terms.
+Time complexity describes how work grows with input size.
+Auxiliary space complexity describes extra working memory.
+The input limit is kept at 30 for consistency and safe int values;
+naive recursion also gets slow for larger n.
+
+Recursion is a function calling itself to solve smaller subproblems.
+Base case: n=0 or n=1. Recursive case: fib(n-1)+fib(n-2).
+The call stack stores unfinished calls and follows LIFO (Last In,
+First Out). Repeated subproblems make naive recursion inefficient.
+Time: O(2^n) upper bound (more precisely Theta(phi^n), phi about 1.618).
+Auxiliary space: O(n) due to maximum recursion depth.
+Step count: one per function call, including base cases.
+T(0)=T(1)=1; T(n)=1+T(n-1)+T(n-2)=2*F(n+1)-1.
+
+DRY RUN (n=5):
+fib(5) = fib(4) + fib(3) = 3 + 2 = 5.
+fib(4) = fib(3) + fib(2) = 2 + 1 = 3.
+fib(3) = fib(2) + fib(1) = 1 + 1 = 2.
+fib(2) = fib(1) + fib(0) = 1 + 0 = 1.
+T(2)=3, T(3)=5, T(4)=9, T(5)=15 calls.
+
+SAMPLE OUTPUT (input 5):
+Enter Fibonacci index (0 to 30): 5
+Recursive Fibonacci: 5
+Recursive Steps: 15
+
+VIVA:
+Q: What is Fibonacci? A: Each subsequent term is the sum of the previous two.
+Q: Why limit input? A: Keep calculations safe and naive recursion practical.
+Q: What is the difference between iteration and recursion?
+A: Iteration uses loops; recursion uses self-calling functions.
+*/

@@ -104,3 +104,327 @@ plt.show()
 # New ride distance: 4.18 km; passenger count: 1
 # Predicted fares: Linear Regression $13.32, Random Forest $11.72
 # Results will differ with the full dataset.
+
+
+# ================= CODE EXPLANATION =================
+
+# pd.read_csv('uber.csv'):
+# Loads the CSV dataset into a Pandas DataFrame.
+# A DataFrame stores data in rows and columns.
+
+# df.shape:
+# Returns the number of rows and columns.
+
+# df.head():
+# Displays the first five rows of the dataset.
+
+# df.isnull().sum():
+# Counts missing values in each column.
+
+# df.dropna():
+# Removes rows containing missing values.
+
+# df.fare_amount > 0:
+# Removes zero and negative fare amounts.
+
+# df.passenger_count.between(1, 6):
+# Keeps rides having between 1 and 6 passengers.
+
+# df[col].between(40, 42):
+# Filters latitude coordinates within the selected region.
+
+# df[col].between(-75, -72):
+# Filters longitude coordinates within the selected region.
+
+
+# ================= DISTANCE FUNCTION =================
+
+# distance(lat1, lon1, lat2, lon2):
+# Calculates approximate straight-line distance between
+# pickup and drop-off locations in kilometers.
+
+# Latitude represents north-south position.
+# Longitude represents east-west position.
+
+# 1 degree latitude is approximately 111 km.
+# 1 degree longitude near New York is approximately 84 km.
+
+# np.sqrt():
+# Calculates the square root.
+
+# **2:
+# Squares the coordinate differences.
+
+# df['distance'] = distance(...):
+# Creates a new distance column using existing coordinates.
+# This process is called Feature Engineering.
+
+# df.distance.between(0.01, 100):
+# Removes extremely short and unusually long trips.
+
+# df.corr():
+# Calculates Pearson correlation between numeric variables.
+# Correlation ranges from -1 to +1.
+# +1 = Perfect positive linear relationship.
+# -1 = Perfect negative linear relationship.
+#  0 = No linear relationship.
+
+
+# ================= FEATURES AND TARGET ===============
+
+# X = df[['distance', 'passenger_count']]:
+# Stores independent variables or input features.
+
+# y = df['fare_amount']:
+# Stores the dependent variable or target to predict.
+
+# train_test_split():
+# Divides the dataset into training and testing sets.
+
+# test_size=0.2:
+# 80% training data and 20% testing data.
+
+# random_state=42:
+# Ensures reproducible data splitting.
+
+
+# ================= MODEL TRAINING ====================
+
+# lr = LinearRegression():
+# Creates a Linear Regression model.
+# Learns a linear relationship between input features
+# and the Uber fare.
+
+# Linear Regression equation:
+# y = b0 + b1*x1 + b2*x2
+
+# b0 = Intercept.
+# b1, b2 = Learned coefficients.
+# x1 = Distance.
+# x2 = Passenger count.
+
+# rf = RandomForestRegressor():
+# Creates a Random Forest Regression model.
+# Combines multiple decision trees and averages
+# their predictions to obtain the final result.
+
+# n_estimators=50:
+# Creates 50 decision trees.
+
+# max_depth=12:
+# Limits the maximum depth of each decision tree.
+# Helps control model complexity and overfitting.
+
+# random_state=42:
+# Makes Random Forest results reproducible.
+
+# model.fit(X_train, y_train):
+# Trains the model using training features and actual fares.
+
+# model.predict(X_test):
+# Predicts fares for unseen testing data.
+
+# The for loop trains and evaluates both models
+# without repeating the same code.
+
+
+# ================= MODEL EVALUATION ==================
+
+# r2_score(y_test, pred):
+# Calculates the R-squared score.
+# Measures model performance relative to predicting
+# the mean of actual target values.
+
+# R2 = 1: Perfect prediction.
+# R2 = 0: Same squared-error performance as mean prediction.
+# R2 < 0: Worse than mean prediction.
+# Higher R2 is generally better.
+
+# mean_squared_error(y_test, pred):
+# Calculates the average squared prediction error.
+
+# np.sqrt(mean_squared_error(...)):
+# Calculates Root Mean Squared Error (RMSE).
+
+# RMSE = sqrt(sum((actual - predicted)^2) / n)
+
+# RMSE is measured in dollars in this program.
+# Lower RMSE indicates smaller prediction errors.
+# Large prediction errors receive a higher penalty.
+
+# round(value, 4):
+# Rounds the result to four decimal places.
+
+
+# ================= NEW RIDE PREDICTION ===============
+
+# km = distance(40.75, -73.99, 40.78, -73.96):
+# Calculates the distance of a new hypothetical ride.
+
+# pd.DataFrame([[km, 1]], columns=X.columns):
+# Creates a new ride with distance and one passenger.
+# Uses the same feature names as the training dataset.
+
+# lr.predict(ride)[0]:
+# Predicts the fare using Linear Regression.
+
+# rf.predict(ride)[0]:
+# Predicts the fare using Random Forest.
+
+# [0]:
+# Extracts the first prediction from the returned array.
+
+
+# ================= DATA VISUALIZATION ================
+
+# plt.boxplot(df['fare_amount']):
+# Displays the distribution of fare amounts.
+# Helps identify potential outliers.
+
+# Boxplot:
+# Q1 = First quartile.
+# Q2 = Median.
+# Q3 = Third quartile.
+# IQR = Q3 - Q1.
+
+# Common outlier limits:
+# Lower limit = Q1 - 1.5 * IQR
+# Upper limit = Q3 + 1.5 * IQR
+
+# The boxplot identifies potential outliers.
+# It does not automatically remove them.
+
+# plt.scatter(df['distance'], df['fare_amount']):
+# Displays the relationship between distance and fare.
+
+# s=3:
+# Sets the size of scatter plot points.
+
+# alpha=0.3:
+# Makes the points partially transparent.
+
+# plt.xlabel() and plt.ylabel():
+# Set the axis labels.
+
+# plt.title():
+# Sets the graph title.
+
+# plt.show():
+# Displays the graph.
+
+
+# ================= IMPORTANT THEORY ==================
+
+# MACHINE LEARNING:
+# A technique that allows computers to learn patterns
+# from data and make predictions.
+
+# SUPERVISED LEARNING:
+# Learning from labeled data containing inputs
+# and known target outputs.
+
+# REGRESSION:
+# Predicts continuous numerical values.
+# Example: Uber fare, house price, temperature.
+
+# CLASSIFICATION:
+# Predicts categories or classes.
+# Example: Spam or not spam.
+
+# LINEAR REGRESSION:
+# Learns a linear equation between features and target.
+
+# RANDOM FOREST:
+# An ensemble algorithm that combines multiple
+# decision trees to make predictions.
+
+# DECISION TREE:
+# A model that makes predictions by repeatedly
+# splitting data using feature-based conditions.
+
+# ENSEMBLE LEARNING:
+# Combines multiple models to obtain a final prediction.
+
+# FEATURE ENGINEERING:
+# Creating useful new features from existing data.
+# Example: Distance from latitude and longitude.
+
+# OVERFITTING:
+# Model learns training data too closely and performs
+# poorly on unseen data.
+
+# UNDERFITTING:
+# Model is too simple to learn important data patterns.
+
+# DATA CLEANING:
+# Removing missing, invalid or unsuitable data.
+
+# EDA (Exploratory Data Analysis):
+# Understanding data using statistics and visualizations.
+
+
+# ================= IMPORTANT VIVA ====================
+
+# Q: Which type of ML is used?
+# A: Supervised Learning.
+
+# Q: Is this regression or classification?
+# A: Regression because fare is a continuous value.
+
+# Q: Which models are used?
+# A: Linear Regression and Random Forest Regression.
+
+# Q: What are the input features?
+# A: Distance and passenger count.
+
+# Q: What is the target variable?
+# A: fare_amount.
+
+# Q: Why calculate distance?
+# A: Distance is an important feature for predicting fare.
+
+# Q: Why remove missing values?
+# A: Missing values can affect model training.
+
+# Q: Why split the dataset?
+# A: To evaluate the model on unseen data.
+
+# Q: Why use random_state?
+# A: To obtain reproducible results.
+
+# Q: Why use Random Forest?
+# A: It can learn complex nonlinear relationships.
+
+# Q: How many decision trees are used?
+# A: 50.
+
+# Q: What is the maximum tree depth?
+# A: 12.
+
+# Q: Which R2 score is better?
+# A: Higher R2.
+
+# Q: Which RMSE is better?
+# A: Lower RMSE.
+
+# Q: What is an outlier?
+# A: A data point that differs significantly from
+#    most other observations.
+
+# Q: Which graph identifies potential outliers?
+# A: Boxplot.
+
+# Q: Which graph shows distance versus fare?
+# A: Scatter plot.
+
+# Q: Is the calculated distance actual road distance?
+# A: No, it is approximate straight-line distance.
+
+# Q: Is this a live Uber fare prediction system?
+# A: No, it uses historical data for educational purposes.
+
+
+# ================= MEMORY TRICK ======================
+
+# Load -> Clean -> Feature Engineering -> Split
+# -> Train -> Predict -> Evaluate -> Visualize.

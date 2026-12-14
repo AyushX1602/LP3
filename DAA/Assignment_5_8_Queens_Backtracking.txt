@@ -107,3 +107,86 @@ is printed, even if multiple solutions are possible.
 Sample input:
 1 1
 */
+
+/*
+IMPORTANT CODE EXPLANATION:
+
+const int N = 8:
+Defines the chessboard size.
+
+int board[N][N] = {0}:
+Creates an 8 x 8 matrix initialized with zeros.
+0 = Empty position.
+1 = Queen.
+
+fixedRow, fixedCol:
+Stores the position of the first queen.
+
+isSafe(row, col):
+Checks whether a queen can be placed safely.
+
+row == i:
+Checks for a same-row conflict.
+
+col == j:
+Checks for a same-column conflict.
+
+abs(row - i) == abs(col - j):
+Checks for a diagonal conflict.
+
+return false:
+The position is unsafe.
+
+return true:
+The position is safe.
+
+solve(row):
+Recursively places queens one row at a time.
+
+if (row == N):
+Base case. All queens have been placed successfully.
+
+if (row == fixedRow):
+Skips the row containing the fixed queen.
+
+for (int col = 0; col < N; col++):
+Tries every column in the current row.
+
+board[row][col] = 1:
+Places a queen.
+
+if (solve(row + 1)):
+Attempts to solve the remaining rows.
+
+board[row][col] = 0:
+Removes the queen if recursion fails.
+This is called backtracking.
+
+return false:
+No valid arrangement was found from this state.
+
+fixedRow--;
+fixedCol--;
+Converts user positions from 1-8 to indices 0-7.
+
+board[fixedRow][fixedCol] = 1:
+Places the first queen permanently.
+
+solve(0):
+Starts solving from the first row.
+
+TIME COMPLEXITY:
+O(N! * N^3) conservative upper bound for this code.
+Each state tries up to N columns, and isSafe()
+scans the entire N x N matrix.
+
+SPACE COMPLEXITY:
+O(N^2) for the chessboard.
+O(N) for the recursion stack.
+
+SAMPLE INPUT:
+1 1
+
+MEMORY TRICK:
+Check Safety -> Place -> Recurse -> Undo -> Retry.
+*/

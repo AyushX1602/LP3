@@ -8,12 +8,10 @@ struct Item {
 vector<Item> items;
 long long best = 0;
 
-// Sort by decreasing value/weight ratio.
 bool compare(Item a, Item b) {
     return 1LL * a.value * b.weight > 1LL * b.value * a.weight;
 }
 
-// Find the upper bound using fractional knapsack.
 long long bound(int i, int remaining, long long profit) {
     for (; i < (int)items.size(); i++) {
         if (items[i].weight <= remaining) {
@@ -30,17 +28,14 @@ long long bound(int i, int remaining, long long profit) {
 void solve(int i, int remaining, long long profit) {
     best = max(best, profit);
 
-    // Stop if no items remain or this branch cannot improve best.
     if (i == (int)items.size() || bound(i, remaining, profit) <= best)
         return;
 
-    // Branch 1: Take the current item if it fits.
     if (items[i].weight <= remaining) {
         solve(i + 1, remaining - items[i].weight,
               profit + items[i].value);
     }
 
-    // Branch 2: Skip the current item.
     solve(i + 1, remaining, profit);
 }
 
@@ -82,39 +77,126 @@ int main() {
 THEORY:
 
 0/1 Knapsack:
-Each item is either selected fully or skipped.
-Maximize profit without exceeding knapsack capacity.
+Maximize profit without exceeding the bag's capacity.
+Each item is either taken completely (1) or skipped (0).
+Fractions are not allowed.
 
 Branch and Bound:
-Branching: Create two choices for every item - take or skip.
-Bounding: Estimate the highest possible profit in a branch.
-Pruning: Skip a branch if its bound cannot beat the best profit.
+Branching: Create two choices - take or skip an item.
+Bounding: Estimate the maximum possible profit.
+Pruning: Skip branches that cannot improve the best profit.
 
-Algorithm:
-1. Sort items by decreasing value/weight ratio.
-2. Calculate an upper bound using fractional knapsack.
-3. Try taking or skipping the current item.
-4. Stop exploring branches that cannot improve best.
-5. Print the maximum profit.
+IMPORTANT CODE EXPLANATION:
 
-Fractions are used ONLY to estimate the upper bound,
-never to select actual items. Since profits are integers,
-rounding the fractional bound down is safe.
+struct Item:
+Stores the weight and value of each item.
 
-Time Complexity: O(n * 2^n) in the worst case for this
-implementation (up to 2^n branches, O(n) per bound).
-Auxiliary Space: O(n) for the recursive call stack.
+best:
+Stores the maximum feasible profit found so far.
 
-INPUT: Positive item count, positive integer weights,
-nonnegative integer values and capacity. Use whole numbers
-and small item counts for practical execution.
+compare():
+Sorts items by decreasing value/weight ratio.
+Cross multiplication avoids division errors.
+1LL ensures long long arithmetic.
 
-SAMPLE INPUT/OUTPUT:
-Enter number of items: 3
-Enter weight and value of each item:
-Item 1: 10 60
-Item 2: 20 100
-Item 3: 30 120
-Enter knapsack capacity: 50
+bound():
+Calculates the upper bound using Fractional Knapsack.
+
+i = current item index.
+remaining = remaining capacity.
+profit = profit already collected.
+
+If an item fits, add its complete value.
+Otherwise, add its fractional value and stop.
+Return the estimated maximum profit.
+
+Fractions are used only for estimation.
+Rounding down the bound is safe because actual
+0/1 profits are integers.
+
+solve():
+Recursively explores possible item selections.
+
+best = max(best, profit):
+Updates the maximum feasible profit.
+
+bound(i, remaining, profit) <= best:
+Prunes the branch if it cannot improve best.
+
+solve(i + 1, remaining - items[i].weight,
+      profit + items[i].value):
+Takes the current item and moves to the next.
+
+solve(i + 1, remaining, profit):
+Skips the current item and moves to the next.
+
+sort(items.begin(), items.end(), compare):
+Sorts items by highest value/weight ratio.
+
+solve(0, capacity, 0):
+Starts from the first item with full capacity
+and zero profit.
+
+ALGORITHM:
+1. Accept items and capacity.
+2. Sort items by decreasing value/weight ratio.
+3. Calculate the upper bound.
+4. Prune unpromising branches.
+5. Explore taking and skipping each item.
+6. Display maximum profit.
+
+TIME COMPLEXITY:
+O(n * 2^n) in the worst case.
+Up to 2^n recursive nodes and O(n) per bound.
+
+SPACE COMPLEXITY:
+O(n) for recursion stack and item storage.
+
+FRACTIONAL VS 0/1 KNAPSACK:
+Fractional: Items can be divided; uses Greedy.
+0/1: Items cannot be divided; uses DP or Branch and Bound.
+
+APPLICATIONS:
+Resource allocation, cargo loading and project selection.
+
+SAMPLE INPUT (Weight first, Value second):
+
+3
+10 60
+20 100
+30 120
+50
+
+DRY RUN:
+Initial fractional upper bound = 240.
+Take items A and B: Profit = 160.
+Take items A and C: Profit = 180.
+Take items B and C: Profit = 220.
+
+SAMPLE OUTPUT:
 Maximum profit: 220
+
+OTHER TEST CASES:
+Same items, capacity = 60: Maximum profit = 280.
+Same items, capacity = 30: Maximum profit = 160.
+Same items, capacity = 0: Maximum profit = 0.
+
+VIVA:
+Q: Why use Fractional Knapsack in bound()?
+A: To calculate an optimistic upper bound.
+
+Q: Are fractional items actually selected?
+A: No, fractions are only used for estimation.
+
+Q: Why use pruning?
+A: To avoid unnecessary exploration.
+
+Q: Does Greedy always solve 0/1 Knapsack?
+A: No.
+
+Q: Which type of Branch and Bound is used here?
+A: Depth-first Branch and Bound using recursion.
+
+MEMORY TRICK:
+Sort -> Bound -> Prune -> Take -> Skip -> Best.
 */

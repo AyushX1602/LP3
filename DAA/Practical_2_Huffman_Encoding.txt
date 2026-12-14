@@ -1,97 +1,67 @@
 #include <iostream>
-#include <queue>
 #include <vector>
+#include <algorithm>
 #include <string>
-#include <set>
-#include <cctype>
-#include <cstdio>
 using namespace std;
 
-// A node stores a character, its frequency and two children.
-struct Node {
-    char ch;
-    long long freq;
-    Node *left, *right;
-};
-
-// Make the priority queue return the smallest frequency first.
-struct Compare {
-    bool operator()(Node *a, Node *b) {
-        return a->freq > b->freq;
-    }
-};
-
-// Print Huffman codes: left = 0, right = 1.
-void printCodes(Node *root, string code) {
-    if (root->left == nullptr && root->right == nullptr) {
-        // A single character is assigned code 0.
-        if (code == "")
-            code = "0";
-
-        cout << root->ch << "\t\t" << root->freq
-             << "\t\t" << code << endl;
-        return;
-    }
-
-    printCodes(root->left, code + "0");
-    printCodes(root->right, code + "1");
-}
-
-// Reject partial integer inputs such as 2.5 or 12abc.
-bool numberEnded() {
-    int nextChar = cin.peek();
-    return nextChar == EOF || isspace(nextChar);
-}
-
 int main() {
-    int n;
-    cout << "Enter number of characters (1 to 94): ";
-    cin >> n;
 
-    if (cin.fail() || !numberEnded() || n < 1 || n > 94) {
-        cout << "Invalid number of characters!" << endl;
-        return 0;
+    // Store frequency and character pairs
+    vector<pair<int, string>> items = {
+        {5, "a"}, {9, "b"}, {12, "c"},
+        {13, "d"}, {16, "e"}, {45, "f"}
+    };
+
+    // Make a copy for merging groups
+    auto groups = items;
+
+    // Store Huffman codes for letters a to z
+    string code[26];
+
+    // Continue until only one group remains
+    while (groups.size() > 1) {
+
+        // Sort groups in ascending order of frequency
+        sort(groups.begin(), groups.end());
+
+        // Select the two smallest groups
+        auto a = groups[0];
+        auto b = groups[1];
+
+        // Add 0 before the codes of the first group
+        for (char c : a.second)
+            code[c - 'a'] = "0" + code[c - 'a'];
+
+        // Add 1 before the codes of the second group
+        for (char c : b.second)
+            code[c - 'a'] = "1" + code[c - 'a'];
+
+        // Remove the two smallest groups
+        groups.erase(groups.begin(), groups.begin() + 2);
+
+        // Merge their frequencies and characters
+        groups.push_back({
+            a.first + b.first,
+            a.second + b.second
+        });
     }
 
-    // Store the n leaves and n-1 internal nodes.
-    vector<Node> nodes(2 * n - 1);
-    priority_queue<Node*, vector<Node*>, Compare> pq;
-    set<char> used;
+    // Display the final Huffman codes
+    cout << "Character\tFrequency\tHuffman Code\n";
 
-    cout << "Enter each character and its frequency (example: a 5):\n";
-    for (int i = 0; i < n; i++) {
-        string ch;
-        int freq;
-        cin >> ch >> freq;
+    for (auto item : items) {
 
-        if (cin.fail() || !numberEnded() || ch.size() != 1 || freq <= 0 ||
-            ch[0] < 33 || ch[0] > 126 || used.count(ch[0])) {
-            cout << "Invalid character or frequency!" << endl;
-            return 0;
-        }
+        // Extract the character from the string
+        char c = item.second[0];
 
-        used.insert(ch[0]);
-        nodes[i] = {ch[0], freq, nullptr, nullptr};
-        pq.push(&nodes[i]);
+        // Handle the single-character case
+        if (code[c - 'a'].empty())
+            code[c - 'a'] = "0";
+
+        cout << c << "\t\t"
+             << item.first << "\t\t"
+             << code[c - 'a'] << endl;
     }
-
-    int next = n;
-
-    // Greedy method: repeatedly combine the two smallest frequencies.
-    while (pq.size() > 1) {
-        Node *left = pq.top();
-        pq.pop();
-
-        Node *right = pq.top();
-        pq.pop();
-
-        nodes[next] = {'#', left->freq + right->freq, left, right};
-        pq.push(&nodes[next]);
-        next++;
-    }
-
-    cout << "\nCharacter\tFrequency\tHuffman Code\n";
-    printCodes(pq.top(), "");
 
     return 0;
 }
@@ -99,36 +69,94 @@ int main() {
 /*
 THEORY:
 
-Huffman Encoding is a lossless data compression technique.
-It gives shorter binary codes to more frequent characters
-and longer codes to less frequent characters.
+Huffman Encoding is a lossless data compression algorithm.
+It assigns shorter binary codes to more frequent characters
+and longer binary codes to less frequent characters.
 
-Greedy Strategy:
-Choose the two nodes with the smallest frequencies at each step.
-Combine them into a new node whose frequency is their sum.
-Repeat until only one node remains (the root of the Huffman tree).
+GREEDY ALGORITHM:
+A greedy algorithm selects the locally best available
+choice at each step to solve an optimization problem.
 
-Priority Queue (Min Heap):
-It helps us select the two smallest frequencies easily.
+In Huffman Encoding, the greedy choice is to combine
+the two groups with the smallest frequencies.
 
-Encoding:
-Move left in the tree: add 0.
-Move right in the tree: add 1.
-The path from the root to a character gives its Huffman code.
-No character code is the prefix of another character code.
-For a single character, this program assigns code 0.
+ALGORITHM:
+1. Store characters and their frequencies.
+2. Sort the groups in ascending order of frequency.
+3. Select the two smallest groups.
+4. Prefix 0 to the codes of the first group.
+5. Prefix 1 to the codes of the second group.
+6. Merge both groups by adding their frequencies.
+7. Repeat until only one group remains.
+8. Display the Huffman codes.
 
-Time Complexity: O(n log n) for building the Huffman tree.
-Printing also takes time proportional to the total code lengths.
-Auxiliary Space: O(n) for tree, queue and recursion stack,
-excluding the temporary code strings used when printing.
+PREFIX-FREE CODE:
+No character's code is the prefix of another character's
+code. This allows unambiguous decoding.
+
+LOSSLESS COMPRESSION:
+The original data can be recovered without losing
+any information.
+
+TIME COMPLEXITY:
+Standard Huffman using a min heap: O(n log n).
+This sorting implementation: O(n^2 log n) sorting
+comparisons, with additional string processing costs.
+For a generalized alphabet, overall worst-case time
+can reach O(n^3).
+
+SPACE COMPLEXITY:
+O(n^2) worst case including stored codes.
+Standard Huffman tree storage requires O(n).
+
 Here n is the number of distinct characters.
 
-Applications: File compression and lossless data encoding.
+APPLICATIONS:
+File compression, ZIP compression, text encoding
+and multimedia compression.
 
-INPUT: Number of distinct characters, then each character
-and its positive integer frequency, separated by whitespace.
-Use printable ASCII characters except spaces. Maximum 94 characters.
-OUTPUT: Each character, its frequency and its binary Huffman code.
-Equal frequencies may produce different but equally optimal codes.
+LIMITATIONS:
+This simplified implementation supports distinct
+lowercase English letters with positive frequencies.
+The total frequency must fit within the int data type.
+It does not explicitly construct a Huffman tree.
+
+VIVA:
+
+Q: What is Huffman Encoding?
+A: A lossless data compression algorithm.
+
+Q: Which algorithmic technique is used?
+A: Greedy algorithm.
+
+Q: What is the greedy choice?
+A: Select the two smallest frequencies.
+
+Q: What is a prefix-free code?
+A: No code is the prefix of another code.
+
+Q: Why are frequent characters given shorter codes?
+A: To reduce the total number of bits required.
+
+Q: Which data structure is used in standard Huffman?
+A: Priority queue or min heap.
+
+Q: Which approach is used in this simplified program?
+A: Vector and sorting instead of a priority queue.
+
+Q: What does 0 represent in a Huffman tree?
+A: Left branch.
+
+Q: What does 1 represent?
+A: Right branch.
+
+SAMPLE OUTPUT:
+
+Character    Frequency    Huffman Code
+a            5            1100
+b            9            1101
+c            12           100
+d            13           101
+e            16           111
+f            45           0
 */

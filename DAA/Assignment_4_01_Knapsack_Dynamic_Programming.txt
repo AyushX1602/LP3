@@ -32,11 +32,9 @@ int main() {
         return 0;
     }
 
-    // dp[w] stores the maximum profit for capacity w.
     vector<long long> dp(capacity + 1LL, 0);
 
     for (Item item : items) {
-        // Go backwards so each item is used at most once.
         for (int w = capacity; w >= item.weight; w--) {
             dp[w] = max(dp[w], item.value + dp[w - item.weight]);
         }
@@ -50,37 +48,152 @@ int main() {
 THEORY:
 
 0/1 Knapsack:
-Select items to maximize total profit without exceeding
-knapsack capacity. Each item is either taken fully (1)
-or not taken (0). Fractions are not allowed.
+Maximize total profit without exceeding bag capacity.
+Each item is either taken completely (1) or skipped (0).
+Fractions are not allowed.
 
 Dynamic Programming (DP):
-Solve smaller problems and store their answers to avoid
-repeated calculations.
+An algorithmic technique that solves smaller subproblems
+and stores their results to avoid repeated calculations.
 
-dp[w] = maximum profit with capacity w.
-For each item, choose the better of:
-1. Skip the item: dp[w]
-2. Take the item: value + dp[w - weight]
+Two types of DP:
+1. Memoization: Top-down approach using recursion.
+2. Tabulation: Bottom-up approach using iteration.
 
-Traverse capacities backwards so an item cannot be
-selected more than once.
+This program uses space-optimized tabulation.
 
-Time Complexity: O(n * W)
-Auxiliary DP Space: O(W)
-Total storage including items: O(n + W)
-Here n = number of items and W = knapsack capacity.
+IMPORTANT CODE EXPLANATION:
 
-INPUT: Positive item count, positive integer weights,
-nonnegative integer values and capacity. Use whole numbers
-and practical input sizes that fit available memory.
+struct Item:
+Stores the weight and value of each item.
 
-SAMPLE INPUT/OUTPUT:
-Enter number of items: 3
-Enter weight and value of each item:
-Item 1: 10 60
-Item 2: 20 100
-Item 3: 30 120
-Enter knapsack capacity: 50
+vector<long long> dp(capacity + 1LL, 0):
+Creates a DP array initialized with zeros.
+dp[w] stores the maximum profit possible with capacity w.
+capacity + 1 is needed because indexing starts from 0.
+1LL performs the size addition using long long arithmetic.
+
+for (Item item : items):
+Visits every item in the vector.
+
+for (int w = capacity; w >= item.weight; w--):
+Checks all capacities where the current item can fit.
+We move backwards to prevent using the same item twice.
+
+dp[w] = max(dp[w], item.value + dp[w - item.weight]):
+
+This is the main DP formula.
+
+dp[w]:
+Profit if the current item is skipped.
+
+item.value + dp[w - item.weight]:
+Profit if the current item is selected.
+
+max():
+Selects whichever choice gives greater profit.
+
+dp[capacity]:
+Stores the final maximum profit for the given capacity.
+
+ALGORITHM:
+1. Accept items and capacity.
+2. Initialize the DP array with zeros.
+3. Visit each item.
+4. Traverse capacities backwards.
+5. Compare taking and skipping the item.
+6. Store the maximum profit.
+7. Display dp[capacity].
+
+TIME COMPLEXITY:
+O(n * W)
+Outer loop visits n items.
+Inner loop visits up to W capacities.
+This is pseudo-polynomial time.
+
+SPACE COMPLEXITY:
+O(W) auxiliary space for the DP array.
+O(n + W) including item storage.
+
+n = number of items.
+W = knapsack capacity.
+
+DP VS BRANCH AND BOUND:
+DP: Stores results of smaller subproblems.
+Branch and Bound: Explores branches and prunes
+those that cannot improve the best solution.
+
+APPLICATIONS:
+Resource allocation, cargo loading and project selection.
+
+SAMPLE INPUT (Weight first, Value second):
+
+3
+10 60
+20 100
+30 120
+50
+
+DRY RUN:
+Capacity = 50
+
+After Item 1: dp[50] = 60
+After Item 2: dp[50] = 160
+After Item 3: dp[50] = 220
+
+Optimal selection:
+Item 2 + Item 3
+Total weight = 20 + 30 = 50
+Total profit = 100 + 120 = 220
+
+SAMPLE OUTPUT:
 Maximum profit: 220
+
+OTHER TEST CASES:
+Same items, capacity = 60: Maximum profit = 280.
+Same items, capacity = 30: Maximum profit = 160.
+Same items, capacity = 0: Maximum profit = 0.
+
+VIVA:
+
+Q: What is Dynamic Programming?
+A: Solving smaller subproblems and storing their results.
+
+Q: Why traverse the DP array backwards?
+A: To prevent selecting the same item more than once.
+
+Q: What happens if we traverse forwards?
+A: An item may be selected multiple times, like
+   in Unbounded Knapsack.
+
+Q: Which DP approach is used here?
+A: Space-optimized bottom-up tabulation.
+
+Q: Is recursion used?
+A: No, this program uses iteration.
+
+Q: Is sorting required?
+A: No.
+
+Q: Why use max()?
+A: To select the better option between taking
+   and skipping the current item.
+
+Q: Can Greedy always solve 0/1 Knapsack?
+A: No.
+
+Q: What is the time complexity?
+A: O(n * W).
+
+Q: What is the auxiliary space complexity?
+A: O(W).
+
+INPUT ASSUMPTIONS:
+Positive item count and weights.
+Nonnegative values and capacity.
+Use integer inputs and practical capacity sizes.
+
+MEMORY TRICK:
+Initialize DP -> Visit Items -> Move Backwards
+-> Take or Skip -> Store Maximum -> Print Result.
 */

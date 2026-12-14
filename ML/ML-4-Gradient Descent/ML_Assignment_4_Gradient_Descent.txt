@@ -70,3 +70,124 @@ plt.show()
 # Minimum value of y: 0.0
 # A graph of the function and optimization path is also displayed.
 # The displayed minimum is rounded; gradient descent approaches it numerically.
+
+
+# ============== IMPORTANT CODE EXPLANATION ==============
+
+# import numpy as np:
+# Used for mathematical operations and generating values.
+
+# import matplotlib.pyplot as plt:
+# Used to visualize the function and optimization path.
+
+# def f(x):
+#     return (x + 3)**2
+# Defines the mathematical function to minimize.
+
+# x = 2:
+# Starting point of gradient descent.
+
+# learning_rate = 0.1:
+# Controls the size of each optimization update.
+
+# steps = [x]:
+# Stores the starting point and all subsequent x values.
+
+# for i in range(100):
+# Performs 100 gradient descent iterations.
+
+# gradient = 2 * (x + 3):
+# Calculates the derivative (slope) of the function.
+
+# x = x - learning_rate * gradient:
+# Updates x by moving opposite to the gradient.
+# This is the main Gradient Descent formula.
+
+# steps.append(x):
+# Stores the updated x value for visualization.
+
+# len(steps) - 1:
+# Counts iterations by excluding the initial starting point.
+
+# round(x, 6):
+# Displays the approximate minimum x to 6 decimal places.
+
+# f(x):
+# Calculates the function value at the final x.
+
+# np.linspace(..., 200):
+# Generates 200 equally spaced values for plotting.
+# min() and max() ensure the graph covers all steps.
+
+# plt.plot(x_values, f(x_values)):
+# Draws the original mathematical function.
+
+# [f(s) for s in steps]:
+# Calculates the function value at every stored step.
+
+# plt.plot(steps, [f(s) for s in steps], "ro-"):
+# Displays the optimization path.
+# r = Red color, o = Circle marker, - = Solid line.
+
+# plt.xlabel() / plt.ylabel():
+# Sets the axis labels.
+
+# plt.legend():
+# Displays the labels of both plotted lines.
+
+# plt.show():
+# Displays the final graph.
+
+
+# ================= DRY RUN =================
+
+# Iteration    x       Gradient
+# Start        2       10
+# 1            1        8
+# 2            0.2      6.4
+# 3           -0.44     5.12
+
+# After 100 iterations:
+# Minimum x approximately = -3
+# Minimum y approximately = 0
+
+
+# ================= IMPORTANT VIVA =================
+
+# Q: Is Gradient Descent a regression algorithm?
+# A: No, it is an optimization algorithm.
+
+# Q: What is a gradient?
+# A: The derivative or slope of a function.
+
+# Q: What is a learning rate?
+# A: A parameter controlling the size of each update.
+
+# Q: Why subtract the gradient?
+# A: To move in the direction of decreasing function value.
+
+# Q: What is a global minimum?
+# A: The lowest function value over its entire domain.
+
+# Q: What is a local minimum?
+# A: The lowest value within a nearby region.
+
+# Q: What is a convex function?
+# A: A function shaped like a bowl or having no downward bends.
+#    Our function has one unique global minimum.
+
+# Q: What is convergence?
+# A: Gradually approaching a stable solution.
+
+# Q: Is a dataset required here?
+# A: No, we directly minimize a mathematical function.
+
+# Q: What is the time complexity?
+# A: O(t), where t is the number of iterations.
+
+# Q: What is the space complexity?
+# A: O(t) for storing optimization steps.
+
+# MEMORY TRICK:
+# Initialize -> Calculate Gradient -> Update x
+# -> Store Step -> Repeat -> Minimum -> Plot.

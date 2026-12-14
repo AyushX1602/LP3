@@ -102,3 +102,269 @@ print(rfm['Hierarchical'].value_counts().sort_index())
 # K-Means cluster sizes (0, 1, 2, 3): 14, 42, 2, 34
 # Hierarchical cluster sizes (0, 1, 2, 3): 32, 4, 54, 2
 # WCSS at k=3: 107.54; k=4: 75.94; k=5: 59.72
+
+# ============== IMPORTANT CODE EXPLANATION ==============
+
+# cols:
+# Stores the names of the four required dataset columns.
+
+# pd.read_csv(..., encoding='latin1', usecols=cols):
+# Loads only the required columns.
+# latin1 handles special characters in the CSV file.
+
+# pd.to_datetime(df['ORDERDATE'], errors='coerce'):
+# Converts order dates into datetime format.
+# Invalid dates are converted into missing values.
+
+# df.dropna():
+# Removes rows containing missing values.
+
+
+# ================= RFM ANALYSIS =================
+
+# RFM = Recency, Frequency and Monetary.
+# Used to understand customer purchasing behavior.
+
+# today = df['ORDERDATE'].max() + pd.Timedelta(days=1):
+# Sets the reference date to one day after the
+# last recorded order in the dataset.
+
+# df.groupby('CUSTOMERNAME').agg(...):
+# Groups sales records by customer and calculates
+# three features for every customer.
+
+# Recency=('ORDERDATE', lambda x: (today - x.max()).days):
+# Number of days since the customer's last purchase.
+# Lower recency means a more recent purchase.
+
+# Frequency=('ORDERNUMBER', 'nunique'):
+# Counts the number of unique orders per customer.
+
+# Monetary=('SALES', 'sum'):
+# Calculates the total recorded sales per customer.
+
+# np.log1p(rfm):
+# Calculates log(1 + x).
+# Reduces skewness and the influence of large values.
+
+# StandardScaler().fit_transform(...):
+# Standardizes features to comparable numerical scales.
+# Prevents large-valued features from dominating distances.
+
+
+# ================= ELBOW METHOD =================
+
+# wcss = []:
+# Stores WCSS values for different cluster counts.
+
+# for k in range(1, 11):
+# Tests cluster counts from 1 to 10.
+
+# KMeans(n_clusters=k, random_state=42, n_init=10):
+# n_clusters: Number of clusters.
+# random_state: Makes results reproducible.
+# n_init: Runs K-Means with 10 initializations
+# and keeps the result with the lowest inertia.
+
+# model.fit(X):
+# Trains K-Means using standardized RFM features.
+
+# model.inertia_:
+# Returns WCSS (Within-Cluster Sum of Squares).
+
+# WCSS measures the sum of squared distances between
+# data points and their assigned cluster centroids.
+
+# wcss.append(model.inertia_):
+# Stores WCSS for the current number of clusters.
+
+# plt.plot(range(1, 11), wcss, 'o-'):
+# Displays the elbow graph.
+
+# Elbow Method:
+# Select K where further increases in the number
+# of clusters give smaller improvements in WCSS.
+
+
+# ================= K-MEANS CLUSTERING =================
+
+# k = 4:
+# Selects four clusters based on the elbow graph.
+
+# model.fit_predict(X):
+# Trains K-Means and returns cluster labels.
+
+# rfm['Cluster']:
+# Stores the assigned cluster for each customer.
+
+# value_counts().sort_index():
+# Counts customers in each cluster and sorts by label.
+
+# K-MEANS ALGORITHM:
+# 1. Initialize K centroids.
+# 2. Assign points to their nearest centroid.
+# 3. Recalculate centroids using cluster means.
+# 4. Repeat until convergence or iteration limit.
+
+# Centroid:
+# The mean position of all points in a cluster.
+
+
+# ================= VISUALIZATION =================
+
+# plt.scatter(rfm['Frequency'], rfm['Monetary'],
+#             c=rfm['Cluster']):
+# Displays customers using frequency and monetary value.
+# Different colors represent different clusters.
+
+# plt.colorbar(label='Cluster'):
+# Displays the color associated with each cluster.
+
+# The model uses three RFM features, but the graph
+# displays only Frequency and Monetary.
+
+
+# ================= HIERARCHICAL CLUSTERING ============
+
+# AgglomerativeClustering(n_clusters=k):
+# Creates a hierarchical clustering model.
+
+# hc.fit_predict(X):
+# Groups customers and returns cluster labels.
+
+# Agglomerative clustering is a bottom-up approach.
+
+# Algorithm:
+# 1. Treat every data point as a separate cluster.
+# 2. Merge the most suitable pair of clusters.
+# 3. Repeat until the required clusters remain.
+
+# Ward Linkage:
+# Default linkage used in this program.
+# Merges clusters that produce the smallest increase
+# in within-cluster variance.
+
+# Dendrogram:
+# A tree diagram showing hierarchical cluster merges.
+# This program does not display a dendrogram.
+
+
+# ================= IMPORTANT THEORY =================
+
+# UNSUPERVISED LEARNING:
+# Learning patterns from data without known target labels.
+
+# CLUSTERING:
+# Grouping similar data points together.
+
+# K-MEANS:
+# Centroid-based clustering algorithm.
+
+# HIERARCHICAL CLUSTERING:
+# Builds a hierarchy of clusters through merging
+# or splitting.
+
+# K-MEANS VS HIERARCHICAL:
+# K-Means repeatedly assigns points to centroids.
+# Agglomerative clustering repeatedly merges clusters.
+
+# CLASSIFICATION VS CLUSTERING:
+# Classification uses known target labels.
+# Clustering discovers groups without target labels.
+
+
+# ================= COMPLEXITY =================
+
+# K-Means time complexity: O(n * k * d * i)
+# For one initialization.
+
+# n = Number of data points.
+# k = Number of clusters.
+# d = Number of features.
+# i = Number of iterations.
+
+# Multiple initializations increase computation time.
+
+
+# ================= IMPORTANT VIVA =================
+
+# Q: Which type of machine learning is used?
+# A: Unsupervised Learning.
+
+# Q: What is clustering?
+# A: Grouping similar data points.
+
+# Q: What is RFM?
+# A: Recency, Frequency and Monetary.
+
+# Q: What is a centroid?
+# A: Mean position of points in a cluster.
+
+# Q: What is WCSS?
+# A: Within-Cluster Sum of Squares.
+
+# Q: What is inertia?
+# A: WCSS in K-Means.
+
+# Q: Why use the elbow method?
+# A: To estimate a suitable number of clusters.
+
+# Q: Why use StandardScaler?
+# A: To prevent large-valued features from dominating.
+
+# Q: Why use log1p?
+# A: To reduce skewness while supporting zero values.
+
+# Q: What is agglomerative clustering?
+# A: Bottom-up hierarchical clustering.
+
+# Q: What is Ward linkage?
+# A: A merging method that minimizes the increase
+#    in within-cluster variance.
+
+# Q: Is there a target variable?
+# A: No.
+
+# Q: Why is accuracy not calculated?
+# A: There are no actual class labels for comparison.
+
+# Q: Which metric can evaluate clustering quality?
+# A: Silhouette Score, although not used in this code.
+
+# Q: Does cluster 0 mean the best customer?
+# A: No. Cluster labels are arbitrary.
+
+# Q: How many clusters are selected?
+# A: Four.
+
+
+# ================= ACTUAL RESULTS =================
+
+# Sales records: 2823
+# Customers: 92
+# Selected clusters: 4
+
+# K-Means cluster sizes:
+# Cluster 0: 14
+# Cluster 1: 42
+# Cluster 2: 2
+# Cluster 3: 34
+
+# Hierarchical cluster sizes:
+# Cluster 0: 32
+# Cluster 1: 4
+# Cluster 2: 54
+# Cluster 3: 2
+
+
+# ================= APPLICATIONS =================
+
+# Customer segmentation.
+# Targeted marketing.
+# Purchasing behavior analysis.
+# Product recommendations.
+# Market research.
+
+# MEMORY TRICK:
+# Load -> Clean -> RFM -> Log -> Scale -> Elbow
+# -> Select K -> Cluster -> Visualize.

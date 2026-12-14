@@ -96,3 +96,398 @@ plt.show()
 # The final row was truncated and excluded from testing.
 # Full Kaggle CSV could not be downloaded; full-data scores may differ.
 # Use the original emails.csv for the practical, not the pasted subset.
+
+
+# ================= CODE EXPLANATION =================
+
+# pd.read_csv("emails.csv"):
+# Loads the email dataset into a Pandas DataFrame.
+
+# df.shape:
+# Returns the number of rows and columns.
+
+# df.isnull().sum().sum():
+# Counts the total missing values in the entire dataset.
+
+# df.dropna().drop_duplicates():
+# Removes rows containing missing values and identical rows.
+# Duplicate emails with different IDs may still remain.
+
+# df["Prediction"].value_counts():
+# Counts the number of spam and non-spam emails.
+
+# 0 = Not Spam (Normal email).
+# 1 = Spam (Unwanted email).
+
+
+# ================= FEATURES AND TARGET ==============
+
+# X = df.drop(columns=["Email No.", "Prediction"]):
+# Removes the email identifier and target column.
+# The remaining columns contain word frequencies.
+
+# y = df["Prediction"]:
+# Stores the actual spam or non-spam labels.
+
+# X = normalize(X):
+# Performs L2 normalization on each email's feature vector.
+# Reduces the effect of different email lengths.
+
+# Normalization divides each word count by the
+# Euclidean length of the email's feature vector.
+# This helps compare word-count patterns fairly.
+
+# train_test_split():
+# Divides the dataset into training and testing sets.
+
+# test_size=0.25:
+# 75% training data and 25% testing data.
+
+# random_state=42:
+# Ensures reproducible data splitting.
+
+# stratify=y:
+# Maintains approximately the same proportion of spam
+# and non-spam emails in training and testing datasets.
+
+
+# ================= KNN CLASSIFIER ===================
+
+# KNeighborsClassifier(n_neighbors=7):
+# Creates a K-Nearest Neighbors classifier with K = 7.
+
+# KNN is a supervised classification algorithm.
+# It classifies new data using nearby training samples.
+
+# KNN Algorithm:
+# 1. Calculate distances from the new sample.
+# 2. Find the 7 nearest training samples.
+# 3. Count the classes of those neighbors.
+# 4. Predict the class having the majority votes.
+
+# Example:
+# 7 nearest emails contain 5 Spam and 2 Not Spam.
+# Prediction = Spam.
+
+# Euclidean Distance:
+# Distance = sqrt(sum((x - y)^2))
+
+# KNN is called a lazy learning algorithm because it
+# stores training samples and performs neighbor
+# comparisons during prediction.
+
+
+# ================= SVM CLASSIFIER ===================
+
+# SVC():
+# Creates a Support Vector Classifier.
+
+# SVM stands for Support Vector Machine.
+# It finds a decision boundary separating classes
+# while maximizing the margin in its feature space.
+
+# Hyperplane:
+# A decision boundary separating different classes.
+
+# Margin:
+# Distance between the decision boundary and the
+# nearest relevant training points.
+
+# Support Vectors:
+# Training points that determine the decision boundary.
+
+# Kernel:
+# A mathematical function that allows SVM to learn
+# complex relationships between data points.
+
+# SVC() uses the RBF kernel by default.
+
+# RBF = Radial Basis Function.
+# It allows SVM to learn nonlinear decision boundaries.
+
+
+# ================= MODEL TRAINING ===================
+
+# models = {"KNN": ..., "SVM": ...}:
+# Creates a dictionary containing both classifiers.
+
+# scores = []:
+# Creates an empty list to store model accuracies.
+
+# for name, model in models.items():
+# Visits each model along with its name.
+
+# model.fit(X_train, y_train):
+# Trains the classifier using known email labels.
+
+# model.predict(X_test):
+# Predicts spam or non-spam labels for testing emails.
+
+# acc = accuracy_score(y_test, pred):
+# Calculates the proportion of correct predictions.
+
+# scores.append(acc):
+# Stores accuracy for the final comparison graph.
+
+
+# ================= CONFUSION MATRIX =================
+
+# confusion_matrix(y_test, pred, labels=[0, 1]):
+# Compares actual classes with predicted classes.
+
+# Confusion Matrix:
+#
+#                 Predicted 0    Predicted 1
+# Actual 0             TN             FP
+# Actual 1             FN             TP
+
+# TP = True Positive:
+# Spam correctly classified as Spam.
+
+# TN = True Negative:
+# Not Spam correctly classified as Not Spam.
+
+# FP = False Positive:
+# Normal email incorrectly classified as Spam.
+
+# FN = False Negative:
+# Spam email incorrectly classified as Not Spam.
+
+# labels=[0, 1]:
+# Ensures the confusion matrix follows this class order.
+
+
+# ================= EVALUATION METRICS ===============
+
+# ACCURACY:
+# Fraction of total predictions that are correct.
+
+# Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+# PRECISION:
+# Out of all predicted spam emails,
+# how many are actually spam?
+
+# Precision = TP / (TP + FP)
+
+# RECALL:
+# Out of all actual spam emails,
+# how many were correctly detected?
+
+# Recall = TP / (TP + FN)
+
+# F1-SCORE:
+# Harmonic mean of precision and recall.
+
+# F1 = 2 * Precision * Recall / (Precision + Recall)
+
+# SUPPORT:
+# Number of actual samples belonging to each class.
+
+# classification_report():
+# Displays precision, recall, F1-score and support
+# for both spam and non-spam classes.
+
+# target_names=["Not Spam", "Spam"]:
+# Displays readable class names instead of 0 and 1.
+
+# zero_division=0:
+# Returns zero for undefined classification metrics
+# caused by division by zero.
+
+# Macro Average:
+# Calculates the average metric giving every class
+# equal importance.
+
+# Weighted Average:
+# Calculates the average metric based on the
+# number of samples belonging to each class.
+
+
+# ================= R2 AND RMSE ======================
+
+# r2_score(y_test, pred):
+# Calculates R-squared on actual and predicted labels.
+
+# mean_squared_error(y_test, pred)**0.5:
+# Calculates Root Mean Squared Error.
+
+# RMSE = sqrt(sum((actual - predicted)^2) / n)
+
+# For binary predictions containing only 0 and 1:
+# RMSE = sqrt(1 - accuracy)
+
+# R2 and RMSE are primarily regression metrics.
+# They are included here because the assignment
+# specifically mentions them.
+
+# Accuracy, precision, recall and F1-score are
+# more appropriate for classification problems.
+
+
+# ================= PREDICTION OUTPUT ================
+
+# y_test.iloc[0]:
+# Retrieves the actual label of the first testing email.
+
+# pred[0]:
+# Retrieves the predicted label of the first testing email.
+
+# "Spam" if pred[0] else "Not Spam":
+# Conditional expression that converts a numeric
+# prediction into a readable class name.
+
+
+# ================= DATA VISUALIZATION ===============
+
+# plt.bar(list(models), scores):
+# Creates a bar graph comparing both model accuracies.
+
+# list(models):
+# Returns the model names: KNN and SVM.
+
+# plt.ylim(0, 1):
+# Sets the vertical axis range from 0 to 1.
+
+# plt.ylabel("Accuracy"):
+# Sets the vertical axis label.
+
+# plt.title("KNN vs SVM"):
+# Sets the graph title.
+
+# plt.show():
+# Displays the accuracy comparison graph.
+
+
+# ================= IMPORTANT THEORY =================
+
+# SPAM:
+# Unwanted or unsolicited email, often containing
+# advertisements, scams or suspicious content.
+
+# NOT SPAM (HAM):
+# Normal or legitimate email.
+
+# SUPERVISED LEARNING:
+# Learning from data containing known target labels.
+
+# CLASSIFICATION:
+# Predicting discrete categories or classes.
+
+# BINARY CLASSIFICATION:
+# Classification involving exactly two classes.
+# Here: Spam and Not Spam.
+
+# FEATURE:
+# An input variable used for prediction.
+# Here: Individual word counts.
+
+# TARGET:
+# The output variable that the model predicts.
+# Here: Prediction column.
+
+# CLASS IMBALANCE:
+# When one class contains more samples than another.
+# Accuracy alone may be misleading in such cases.
+
+# DATA LEAKAGE:
+# When information from testing data improperly
+# influences model training or evaluation.
+
+# KNN VS SVM:
+# KNN uses distances and majority voting.
+# SVM learns a decision boundary.
+# KNN stores training samples.
+# SVM identifies support vectors during training.
+# Both are supervised learning algorithms.
+
+
+# ================= IMPORTANT VIVA ===================
+
+# Q: Which type of machine learning is used?
+# A: Supervised Learning.
+
+# Q: Is this classification or regression?
+# A: Binary classification.
+
+# Q: Which algorithms are used?
+# A: KNN and SVM.
+
+# Q: What is KNN?
+# A: K-Nearest Neighbors, which classifies samples
+#    using majority voting among nearest neighbors.
+
+# Q: What is K in this program?
+# A: 7.
+
+# Q: What is SVM?
+# A: Support Vector Machine, which learns a
+#    maximum-margin decision boundary.
+
+# Q: What is SVC?
+# A: Support Vector Classifier.
+
+# Q: Which kernel is used?
+# A: RBF kernel.
+
+# Q: What is a hyperplane?
+# A: A decision boundary separating classes.
+
+# Q: What are support vectors?
+# A: Training points that determine the SVM boundary.
+
+# Q: Why normalize the dataset?
+# A: To reduce the effect of different email lengths
+#    and make feature-vector comparisons fairer.
+
+# Q: Why remove Email No.?
+# A: It is an identifier, not a meaningful word feature.
+
+# Q: Why use stratify?
+# A: To preserve class proportions after splitting.
+
+# Q: What is a confusion matrix?
+# A: A table comparing actual and predicted classes.
+
+# Q: What is a false positive?
+# A: A normal email incorrectly classified as spam.
+
+# Q: What is a false negative?
+# A: A spam email incorrectly classified as normal.
+
+# Q: What is the difference between precision and recall?
+# A: Precision measures correctness of spam predictions.
+#    Recall measures detection of actual spam emails.
+
+# Q: What is F1-score?
+# A: Harmonic mean of precision and recall.
+
+# Q: Why is accuracy sometimes misleading?
+# A: Because a model can achieve high accuracy by
+#    predicting the majority class in imbalanced data.
+
+# Q: Why is KNN called a lazy learner?
+# A: It stores training samples and performs most
+#    neighbor computations during prediction.
+
+# Q: What happens if K is too small?
+# A: The model may become sensitive to noise.
+
+# Q: What happens if K is too large?
+# A: The model may ignore important local patterns.
+
+# Q: Which graph compares both models?
+# A: Bar graph.
+
+# Q: Does this program process raw email text?
+# A: No, it uses precomputed word-count features.
+
+# Q: Which model is better, KNN or SVM?
+# A: It depends on their performance on unseen data.
+
+
+# ================= MEMORY TRICK =====================
+
+# Load -> Clean -> Separate X and y -> Normalize
+# -> Split -> Train KNN and SVM -> Predict
+# -> Evaluate -> Compare Accuracy.

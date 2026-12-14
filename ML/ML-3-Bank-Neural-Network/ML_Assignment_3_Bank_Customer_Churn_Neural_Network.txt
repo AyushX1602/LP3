@@ -86,3 +86,506 @@ print('Actual customer status:', 'Leave' if y_test.iloc[0] == 1 else 'Stay')
 # NOT real bank churn results. Run with the original Kaggle CSV for those.
 # The supplied CSV was an email spam dataset, not bank customer data.
 # Full Kaggle download was unavailable in the testing environment.
+
+
+# ================= CODE EXPLANATION =================
+
+# pd.read_csv('Churn_Modelling.csv'):
+# Loads the bank customer dataset into a Pandas DataFrame.
+
+# df.shape:
+# Returns the number of rows and columns.
+
+# df.isnull().sum().sum():
+# Counts the total missing values in the dataset.
+
+# df.dropna().drop_duplicates():
+# Removes missing values and duplicate rows.
+
+
+# ================= FEATURES AND TARGET ==============
+
+# X = df.drop(columns=['RowNumber', 'CustomerId',
+#                     'Surname', 'Exited']):
+# Removes identifier columns and the target variable.
+# The remaining columns are used as input features.
+
+# RowNumber, CustomerId and Surname are removed because
+# they are not useful direct numerical input features
+# for this simplified model.
+
+# y = df['Exited']:
+# Stores the target variable.
+
+# 0 = Customer stays with the bank.
+# 1 = Customer leaves the bank (churn).
+
+
+# ================= ONE-HOT ENCODING =================
+
+# pd.get_dummies(X, columns=['Geography', 'Gender']):
+# Converts categorical values into separate binary columns.
+
+# Machine learning models require numerical inputs.
+
+# Example:
+# Geography = France, Germany, Spain
+
+# Geography_France  Geography_Germany  Geography_Spain
+#        1                  0                 0
+#        0                  1                 0
+#        0                  0                 1
+
+# This process is called One-Hot Encoding.
+# It avoids assigning an artificial numerical order
+# to categories.
+
+
+# ================= TRAIN-TEST SPLIT =================
+
+# train_test_split():
+# Divides the dataset into training and testing sets.
+
+# test_size=0.2:
+# 80% training data and 20% testing data.
+
+# random_state=42:
+# Makes the data split reproducible.
+
+# stratify=y:
+# Maintains approximately the same proportion of
+# customers who stay and leave in both datasets.
+
+
+# ================= FEATURE SCALING ==================
+
+# scaler = StandardScaler():
+# Creates a feature standardization object.
+
+# StandardScaler Formula:
+# z = (x - mean) / standard deviation
+
+# It transforms nonconstant features to have
+# approximately zero mean and unit standard deviation
+# in the training dataset.
+
+# Scaling is important because features such as age,
+# salary and account balance have different ranges.
+
+# X_train = scaler.fit_transform(X_train):
+# Calculates mean and standard deviation using
+# training data and then scales the training data.
+
+# X_test = scaler.transform(X_test):
+# Scales testing data using the statistics learned
+# from the training data.
+
+# We do not use fit_transform() on testing data.
+# This prevents test information from influencing
+# feature scaling and model training.
+
+
+# ================= NEURAL NETWORK ===================
+
+# ANN = Artificial Neural Network.
+# A machine learning model inspired by biological
+# neurons that learns patterns using connected neurons.
+
+# MLP = Multilayer Perceptron.
+# A feed-forward artificial neural network containing
+# input, hidden and output layers.
+
+# model = MLPClassifier(
+#     hidden_layer_sizes=(16, 8),
+#     activation='relu',
+#     max_iter=500,
+#     random_state=42
+# )
+
+# MLPClassifier():
+# Creates a neural network for classification.
+
+# hidden_layer_sizes=(16, 8):
+# Creates two hidden layers.
+# First hidden layer contains 16 neurons.
+# Second hidden layer contains 8 neurons.
+
+# NETWORK ARCHITECTURE:
+#
+# Input Layer (Customer Features)
+#              |
+# Hidden Layer 1 (16 Neurons, ReLU)
+#              |
+# Hidden Layer 2 (8 Neurons, ReLU)
+#              |
+# Output Layer (Binary Classification)
+#              |
+#        Stay or Leave
+
+# Input Layer:
+# Receives customer features such as credit score,
+# age, balance, salary and number of products.
+
+# Hidden Layers:
+# Learn relationships and complex patterns in the data.
+
+# Output Layer:
+# Produces the probability of customer churn.
+
+
+# ================= NEURON AND ACTIVATION ============
+
+# A neuron calculates a weighted sum of its inputs.
+
+# z = w1*x1 + w2*x2 + ... + wn*xn + b
+
+# x = Input feature.
+# w = Weight.
+# b = Bias.
+
+# Weight:
+# Determines how strongly an input affects a neuron.
+
+# Bias:
+# An additional trainable value that shifts the
+# weighted sum before activation.
+
+# Activation Function:
+# Transforms a neuron's weighted sum and allows
+# the network to learn nonlinear relationships.
+
+# activation='relu':
+# Uses ReLU in the hidden layers.
+
+# ReLU = Rectified Linear Unit.
+
+# ReLU(x) = max(0, x)
+
+# Examples:
+# ReLU(-5) = 0
+# ReLU(0)  = 0
+# ReLU(7)  = 7
+
+# Sigmoid:
+# Used in the output layer for binary classification.
+
+# Sigmoid(x) = 1 / (1 + e^(-x))
+
+# Converts a value into a probability between 0 and 1.
+
+# Probability greater than 0.5 generally predicts Leave.
+# Probability below 0.5 predicts Stay.
+
+
+# ================= MODEL TRAINING ===================
+
+# max_iter=500:
+# Allows a maximum of 500 training epochs for
+# the default Adam optimizer.
+# Training may stop earlier if convergence occurs.
+
+# Epoch:
+# One complete pass through the training dataset.
+
+# model.fit(X_train, y_train):
+# Trains the neural network by learning weights
+# and biases from customer data.
+
+# FORWARD PROPAGATION:
+# Passes input data through the neural network
+# to calculate predictions.
+
+# LOSS FUNCTION:
+# Measures the difference between actual and
+# predicted outputs.
+
+# MLPClassifier uses log loss for classification.
+
+# BACKPROPAGATION:
+# Calculates how much each weight and bias
+# contributes to the prediction error.
+
+# OPTIMIZER:
+# Updates weights and biases to reduce the loss.
+
+# ADAM:
+# Adaptive Moment Estimation.
+# Default optimizer used by MLPClassifier.
+# Adjusts parameter updates using estimates of
+# previous gradients and squared gradients.
+
+# TRAINING PROCESS:
+# 1. Initialize weights and biases.
+# 2. Perform forward propagation.
+# 3. Calculate prediction loss.
+# 4. Perform backpropagation.
+# 5. Update weights using Adam.
+# 6. Repeat until training stops.
+
+
+# ================= PREDICTION =======================
+
+# pred = model.predict(X_test):
+# Predicts customer labels using testing features.
+
+# 0 = Stay.
+# 1 = Leave.
+
+# model.predict_proba(X_test):
+# Can be used to obtain class probabilities
+# instead of only predicted labels.
+# This function is not used in the current program.
+
+
+# ================= EVALUATION METRICS ===============
+
+# accuracy_score(y_test, pred):
+# Calculates the proportion of correct predictions.
+
+# Accuracy = Correct predictions / Total predictions
+
+# confusion_matrix(y_test, pred, labels=[0, 1]):
+# Compares actual and predicted customer classes.
+
+# Confusion Matrix:
+#
+#               Predicted Stay    Predicted Leave
+# Actual Stay          TN                FP
+# Actual Leave         FN                TP
+
+# TP = Customer leaves and model predicts Leave.
+# TN = Customer stays and model predicts Stay.
+# FP = Customer stays but model predicts Leave.
+# FN = Customer leaves but model predicts Stay.
+
+# PRECISION:
+# Out of all predicted churners, how many
+# actually left the bank?
+
+# Precision = TP / (TP + FP)
+
+# RECALL:
+# Out of all customers who actually left,
+# how many were correctly identified?
+
+# Recall = TP / (TP + FN)
+
+# F1-SCORE:
+# Harmonic mean of precision and recall.
+
+# F1 = 2 * Precision * Recall / (Precision + Recall)
+
+# classification_report():
+# Displays precision, recall, F1-score and support
+# for both Stay and Leave classes.
+
+# Support:
+# Number of actual customers belonging to each class.
+
+# zero_division=0:
+# Returns zero for undefined classification metrics
+# caused by division by zero.
+
+
+# ================= R2 AND RMSE ======================
+
+# r2_score(y_test, pred):
+# Calculates R-squared on binary predictions.
+
+# mean_squared_error(y_test, pred)**0.5:
+# Calculates Root Mean Squared Error.
+
+# RMSE = sqrt(sum((actual - predicted)^2) / n)
+
+# For binary predictions:
+# RMSE = sqrt(1 - accuracy)
+
+# R2 and RMSE are primarily regression metrics.
+# They are included because the assignment asks
+# for them.
+
+# Accuracy, precision, recall and F1-score are
+# more appropriate for classification problems.
+
+
+# ================= BASELINE ACCURACY ================
+
+# y_train.mode()[0]:
+# Finds the most frequently occurring training label.
+
+# (y_test == y_train.mode()[0]).mean():
+# Calculates accuracy if every test customer
+# is predicted as the majority class.
+
+# Example:
+# If 80% of customers stay, always predicting Stay
+# produces approximately 80% accuracy.
+
+# Baseline accuracy helps determine whether the
+# neural network improves upon a simple prediction.
+
+# High accuracy alone does not guarantee that
+# customers who leave are detected effectively.
+# Recall and F1-score for churn are also important.
+
+
+# ================= CUSTOMER PREDICTION ==============
+
+# pred[0]:
+# Retrieves the predicted status of the first
+# customer in the testing dataset.
+
+# y_test.iloc[0]:
+# Retrieves the actual status of that customer.
+
+# 'Leave' if pred[0] == 1 else 'Stay':
+# Converts the numerical prediction into a
+# readable customer status.
+
+
+# ================= IMPORTANT THEORY =================
+
+# CUSTOMER CHURN:
+# When a customer stops using a company's services.
+# Here, a customer leaves the bank.
+
+# CHURN PREDICTION:
+# Identifying customers who are likely to leave
+# based on their characteristics and behavior.
+
+# SUPERVISED LEARNING:
+# Learning from data containing known target labels.
+
+# BINARY CLASSIFICATION:
+# Predicting one of two possible classes.
+# Here: Stay or Leave.
+
+# DEEP LEARNING:
+# Machine learning using neural networks with
+# multiple layers to learn complex patterns.
+
+# FEED-FORWARD NETWORK:
+# Information moves from the input layer through
+# hidden layers to the output layer.
+
+# OVERFITTING:
+# Model learns training data too closely and
+# performs poorly on unseen data.
+
+# UNDERFITTING:
+# Model fails to learn important patterns in data.
+
+# CONVERGENCE:
+# Training reaches a point where improvement
+# becomes sufficiently small.
+
+# DATA LEAKAGE:
+# Information from testing data improperly
+# influences model training or evaluation.
+
+# CLASS IMBALANCE:
+# One class has significantly more samples
+# than another class.
+
+
+# ================= IMPORTANT VIVA ===================
+
+# Q: What is customer churn?
+# A: When a customer stops using a company's services.
+
+# Q: Which type of machine learning is used?
+# A: Supervised Learning.
+
+# Q: Is this classification or regression?
+# A: Binary classification.
+
+# Q: Which algorithm is used?
+# A: ANN using Multilayer Perceptron (MLP).
+
+# Q: What is ANN?
+# A: Artificial Neural Network.
+
+# Q: What is MLP?
+# A: Multilayer Perceptron, a feed-forward neural network.
+
+# Q: How many hidden layers are used?
+# A: Two hidden layers containing 16 and 8 neurons.
+
+# Q: How many hidden neurons are there in total?
+# A: 24.
+
+# Q: Which activation function is used?
+# A: ReLU in hidden layers and logistic sigmoid
+#    in the binary output layer.
+
+# Q: What is the ReLU formula?
+# A: max(0, x).
+
+# Q: Why use an activation function?
+# A: To allow the network to learn nonlinear patterns.
+
+# Q: Which optimizer is used?
+# A: Adam.
+
+# Q: Which loss function is used?
+# A: Log loss (binary cross-entropy).
+
+# Q: What is backpropagation?
+# A: Calculating gradients of the loss with respect
+#    to network weights and biases.
+
+# Q: What is forward propagation?
+# A: Passing inputs through the network to
+#    generate predictions.
+
+# Q: What is an epoch?
+# A: One complete pass through training data.
+
+# Q: What is max_iter?
+# A: Maximum number of training epochs for
+#    this optimizer, here 500.
+
+# Q: Why use one-hot encoding?
+# A: To convert categorical data into numerical features.
+
+# Q: Why use StandardScaler?
+# A: To bring features with different numerical
+#    ranges to comparable scales.
+
+# Q: Why fit the scaler only on training data?
+# A: To prevent data leakage.
+
+# Q: What is the target variable?
+# A: Exited.
+
+# Q: What does Exited = 1 mean?
+# A: Customer has left the bank.
+
+# Q: What does Exited = 0 mean?
+# A: Customer stays with the bank.
+
+# Q: What is baseline accuracy?
+# A: Accuracy obtained by always predicting
+#    the majority class.
+
+# Q: Is TensorFlow or Keras required?
+# A: No, this ANN uses scikit-learn's MLPClassifier.
+
+# Q: Can the model predict churn within six months?
+# A: This dataset does not establish a specific
+#    prediction period, so that cannot be verified.
+
+
+# ================= APPLICATIONS =====================
+
+# Customer retention.
+# Bank customer churn prediction.
+# Telecom customer churn prediction.
+# Subscription cancellation prediction.
+# Customer relationship management.
+
+
+# ================= MEMORY TRICK =====================
+
+# Load -> Clean -> Encode -> Split -> Scale
+# -> Train ANN -> Predict -> Evaluate -> Compare Baseline.

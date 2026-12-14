@@ -136,3 +136,237 @@ Randomized comparisons: varies (6 to 10 for this input).
 Note: Use moderate input sizes for this educational version.
 Very large sorted or duplicate-heavy arrays can cause deep recursion.
 */
+
+
+/*
+IMPORTANT CODE EXPLANATION:
+
+partition():
+Divides the array around a selected pivot.
+Smaller or equal elements are moved to the left.
+Larger elements are moved to the right.
+
+vector<int>& a:
+Passes the original vector by reference.
+Changes directly affect the original array.
+
+low, high:
+Starting and ending indices of the current subarray.
+
+long long& steps:
+Counts pivot comparisons across all recursive calls.
+Pass by reference updates the original counter.
+
+int pivot = a[high]:
+Selects the last element as the pivot.
+
+int i = low - 1:
+Tracks the boundary of elements smaller than
+or equal to the pivot.
+
+for (int j = low; j < high; j++):
+Visits every element except the pivot.
+
+steps++:
+Increases the comparison counter by one.
+
+if (a[j] <= pivot):
+Checks whether the current element should be
+placed on the left side of the pivot.
+
+i++:
+Expands the smaller-element section.
+
+swap(a[i], a[j]):
+Exchanges two elements to arrange them correctly.
+
+swap(a[i + 1], a[high]):
+Places the pivot at its correct sorted position.
+
+return i + 1:
+Returns the final index of the pivot.
+
+
+QUICKSORT FUNCTION:
+
+quickSort():
+Recursively sorts the array using Divide and Conquer.
+
+if (low >= high):
+Base case. Stops recursion when the subarray
+contains zero or one element.
+
+bool randomized:
+false = Deterministic Quick Sort.
+true = Randomized Quick Sort.
+
+int r = low + rand() % (high - low + 1):
+Generates a random index between low and high.
+
+swap(a[r], a[high]):
+Moves the randomly selected pivot to the last position.
+This allows both variants to use the same partition function.
+
+int p = partition(a, low, high, steps):
+Partitions the array and stores the pivot's final index.
+
+quickSort(a, low, p - 1, randomized, steps):
+Recursively sorts the left subarray.
+
+quickSort(a, p + 1, high, randomized, steps):
+Recursively sorts the right subarray.
+
+The pivot is excluded from further recursion because
+it is already at its correct position.
+
+
+MAIN FUNCTION:
+
+vector<int> a(n):
+Creates a vector containing n elements.
+
+vector<int> b = a:
+Creates a copy of the original array.
+Both sorting methods receive the same unsorted input
+for a fair comparison.
+
+long long detSteps = 0, randSteps = 0:
+Stores separate comparison counters for both methods.
+
+srand(time(0)):
+Initializes the random number generator using current time.
+
+quickSort(a, 0, n - 1, false, detSteps):
+Performs Deterministic Quick Sort using the last
+element as the pivot.
+
+quickSort(b, 0, n - 1, true, randSteps):
+Performs Randomized Quick Sort using a random pivot.
+
+printArray():
+Displays all elements of the sorted vector.
+
+
+DIVIDE AND CONQUER:
+
+Divide:
+Partition the array around the pivot.
+
+Conquer:
+Recursively sort the left and right subarrays.
+
+Combine:
+No separate merging is required because Quick Sort
+rearranges elements directly inside the original array.
+
+
+DRY RUN:
+
+Array: 5 4 3 2 1
+
+Pivot = 1
+All other elements are greater than the pivot.
+
+After first partition:
+1 4 3 2 5
+
+Pivot 1 is now at its correct position.
+Recursively sort the remaining subarray.
+
+Final sorted array:
+1 2 3 4 5
+
+Deterministic comparisons = 4 + 3 + 2 + 1 = 10.
+
+
+SAMPLE INPUT:
+
+5
+5 4 3 2 1
+
+POSSIBLE OUTPUT:
+
+Deterministic Quick Sort: 1 2 3 4 5
+Deterministic comparisons: 10
+
+Randomized Quick Sort: 1 2 3 4 5
+Randomized comparisons: 6
+
+Randomized comparison counts may vary between executions.
+
+
+IMPORTANT VIVA:
+
+Q: Which algorithmic technique is used?
+A: Divide and Conquer.
+
+Q: What is a pivot?
+A: An element used to partition the array.
+
+Q: What is partitioning?
+A: Arranging elements around the pivot.
+
+Q: Which partition method is used?
+A: Lomuto partition scheme.
+
+Q: Difference between deterministic and randomized?
+A: Deterministic uses a fixed pivot selection rule,
+   while randomized selects a random pivot.
+
+Q: Why use a randomized pivot?
+A: To reduce the chance of consistently unbalanced
+   partitions.
+
+Q: Is Randomized Quick Sort always faster?
+A: No. It can still have O(n^2) worst-case time.
+
+Q: What is the base case?
+A: low >= high.
+
+Q: Is Quick Sort stable?
+A: No, this implementation is not stable.
+
+Q: Is Quick Sort in-place?
+A: Yes, partitioning modifies the original array
+   without creating separate subarrays.
+   However, recursion requires additional stack space.
+
+Q: Why use & in function parameters?
+A: To pass variables by reference.
+
+Q: Why copy the original array?
+A: To compare both algorithms using identical input.
+
+Q: What does steps count?
+A: Comparisons between array elements and the pivot.
+
+Q: Does Quick Sort require merging?
+A: No, unlike Merge Sort.
+
+
+TIME COMPLEXITY:
+
+Best Case: O(n log n)
+Average Case: O(n log n) for random input order.
+Randomized Expected Case: O(n log n) for distinct
+elements with uniform random pivot selection.
+Worst Case: O(n^2)
+
+Worst case occurs when partitions are consistently
+unbalanced.
+
+
+SPACE COMPLEXITY:
+
+Balanced recursion: O(log n)
+Worst-case recursion: O(n)
+Additional array for comparison: O(n)
+
+
+MEMORY TRICK:
+
+Select Pivot -> Partition -> Sort Left -> Sort Right.
+
+Deterministic = Last Pivot.
+Randomized = Random Pivot.
+*/
