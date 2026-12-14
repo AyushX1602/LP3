@@ -1,0 +1,101 @@
+// Practical 1: Fibonacci Series and Step Count
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+// Iterative method: display the series and find F(n).
+int fibonacciIterative(int n, int &steps) {
+    int a = 0, b = 1;
+    steps = 1;
+
+    cout << "Fibonacci Series: " << a;
+    if (n == 0) return a;
+
+    cout << " " << b;
+    if (n == 1) return b;
+
+    steps = 2;  // Count the two starting values.
+
+    for (int i = 2; i <= n; i++) {
+        int c = a + b;
+        a = b;
+        b = c;
+        steps++;  // One step for each new Fibonacci number.
+        cout << " " << b;
+    }
+    return b;
+}
+
+// Recursive method: each function call counts as one step.
+int fibonacciRecursive(int n, int &steps) {
+    steps++;
+    if (n <= 1) return n;
+
+    return fibonacciRecursive(n - 1, steps)
+         + fibonacciRecursive(n - 2, steps);
+}
+
+int main() {
+    int n;
+    int itSteps = 0, recSteps = 0;
+
+    cout << "Enter Fibonacci index n (0 to 30): ";
+
+    // Read one line and reject invalid or decimal input.
+    string input;
+    getline(cin, input);
+    stringstream ss(input);
+    char extra;
+
+    if (!(ss >> n) || (ss >> extra) || n < 0 || n > 30) {
+        cout << "Invalid input! Enter an integer from 0 to 30.\n";
+        return 0;
+    }
+
+    int fibIter = fibonacciIterative(n, itSteps);
+    cout << endl;
+    int fibRec = fibonacciRecursive(n, recSteps);
+
+    cout << "Fibonacci Value (Iterative): " << fibIter << endl;
+    cout << "Fibonacci Value (Recursive): " << fibRec << endl;
+    cout << "Steps required using Iteration: " << itSteps << endl;
+    cout << "Steps required using Recursion: " << recSteps << endl;
+
+    return 0;
+}
+
+/*
+THEORY (For Viva):
+
+1. Fibonacci series:
+   Every number is the sum of the previous two numbers.
+   F(0) = 0, F(1) = 1.
+   F(n) = F(n-1) + F(n-2).
+   Example: 0, 1, 1, 2, 3, 5, 8, 13.
+
+2. Iteration:
+   Uses a for loop and stores only the previous two numbers.
+   Time Complexity: O(n)
+   Auxiliary Space Complexity: O(1)
+
+3. Recursion:
+   A function calls itself to calculate the previous two terms.
+   The base cases n = 0 and n = 1 stop recursion.
+   Time Complexity: O(2^n) (upper bound)
+   Auxiliary Space Complexity: O(n) due to the recursion stack.
+
+4. Step count (same convention as the original program):
+   Iteration: 1 step for n = 0 or 1; otherwise 2 starting values
+   plus one step per addition, giving n + 1 steps.
+   Recursion: one step for every function call, including base cases.
+   These are chosen counting rules, not counts of all CPU operations.
+   Printing the series is not included in the step count.
+
+5. Iteration is more efficient because recursion calculates the
+   same Fibonacci values repeatedly.
+
+6. Input n is the index, not the number of terms. The series
+   displays n + 1 terms, from F(0) to F(n).
+   The maximum index is 30 to keep naive recursion fast in a lab.
+*/

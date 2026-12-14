@@ -1,0 +1,70 @@
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int recSteps = 0;
+
+// Recursive Fibonacci: count every function call.
+int fib(int n) {
+    recSteps++;
+    if (n <= 1)
+        return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+int main() {
+    int n, a = 0, b = 1, c;
+    cout << "Enter Fibonacci index (0 to 30): ";
+
+    // Check that the input is a valid integer.
+    string input, extra;
+    getline(cin, input);
+    stringstream ss(input);
+    if (!(ss >> n) || (ss >> extra) || n < 0 || n > 30) {
+        cout << "Invalid input!\n";
+        return 0;
+    }
+
+    // Print the series using a loop.
+    cout << "Fibonacci Series: ";
+    for (int i = 0; i < n; i++) {
+        cout << a << " ";
+        c = a + b;
+        a = b;
+        b = c;
+    }
+    cout << a << endl;
+
+    // Same iterative step-count rule as the original program.
+    int itSteps = (n <= 1) ? 1 : n + 1;
+    int result = fib(n);
+
+    cout << "Iterative Fibonacci: " << a << endl;
+    cout << "Recursive Fibonacci: " << result << endl;
+    cout << "Iterative Steps: " << itSteps << endl;
+    cout << "Recursive Steps: " << recSteps << endl;
+    return 0;
+}
+
+/*
+THEORY:
+Fibonacci series: Each number is the sum of the previous two.
+Example: 0, 1, 1, 2, 3, 5, 8.
+F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2).
+
+Iteration uses a loop. Time: O(n), auxiliary space: O(1).
+Recursion calls the same function. Time: O(2^n) upper bound,
+auxiliary space: O(n) because of the function call stack.
+
+Step count (original convention):
+Iteration: 1 step for n = 0 or 1; otherwise n + 1 steps
+(two initial values and n - 1 additions in the original algorithm).
+This is calculated directly, not a count of this loop's instructions.
+Recursion: one step for each function call, including base cases.
+Printing and input are not included in the step count.
+
+Iteration is faster because recursion repeats calculations.
+n is the index, so the series contains n + 1 terms.
+Input is limited to 30 to avoid slow naive recursion.
+*/

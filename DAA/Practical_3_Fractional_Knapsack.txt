@@ -1,0 +1,101 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Item {
+    int value, weight;
+};
+
+// Sort by decreasing value/weight ratio
+bool compare(Item a, Item b) {
+    return (double)a.value / a.weight > (double)b.value / b.weight;
+}
+
+int main() {
+    int n, capacity;
+    double total = 0;
+
+    cout << "Enter number of items: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of items!\n";
+        return 0;
+    }
+
+    vector<Item> items(n);
+    cout << "Enter value and weight of each item:\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << ": ";
+        if (!(cin >> items[i].value >> items[i].weight) ||
+            items[i].value < 0 || items[i].weight <= 0) {
+            cout << "Invalid value or weight!\n";
+            return 0;
+        }
+    }
+
+    cout << "Enter knapsack capacity: ";
+    if (!(cin >> capacity) || capacity < 0) {
+        cout << "Invalid capacity!\n";
+        return 0;
+    }
+
+    // Select items with highest ratio first
+    sort(items.begin(), items.end(), compare);
+
+    for (Item item : items) {
+        if (capacity == 0)
+            break;
+
+        // Take the full item if it fits
+        if (item.weight <= capacity) {
+            total += item.value;
+            capacity -= item.weight;
+        }
+        // Otherwise take only the fraction that fits
+        else {
+            total += (double)item.value / item.weight * capacity;
+            break;
+        }
+    }
+
+    cout << fixed << setprecision(2);
+    cout << "Maximum profit: " << total << endl;
+    return 0;
+}
+
+/*
+THEORY:
+Fractional Knapsack is an optimization problem in which we
+maximize the total value of items within a weight limit.
+Items can be divided into smaller fractions.
+
+Greedy Strategy:
+Always select the item with the highest value/weight ratio.
+
+Algorithm:
+1. Calculate value/weight ratio for each item.
+2. Sort items in decreasing order of ratio.
+3. Take the whole item if it fits in the knapsack.
+4. Otherwise, take the fraction that fits and stop.
+5. Print the maximum total value (profit).
+
+Fractional profit = (value / weight) * remaining capacity.
+The cast to double avoids integer division.
+
+Time Complexity: O(n log n) due to sorting.
+Space Complexity: O(n) for storing the input items.
+The greedy selection loop uses O(1) extra space.
+std::sort typically uses O(log n) stack space.
+
+Fractional vs 0/1 Knapsack:
+Fractional: Items can be divided; greedy gives an optimum.
+0/1: Items cannot be divided; greedy is not always optimal.
+
+Example:
+Items (value, weight): (60,10), (100,20), (120,30)
+Capacity: 50
+Take first two items and 20/30 of the third item.
+Maximum profit = 60 + 100 + 80 = 240.
+
+Input assumptions: Integer values >= 0, weights > 0,
+capacity >= 0 and number of items > 0.
+*/

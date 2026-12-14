@@ -1,0 +1,141 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Item {
+    int weight, value;
+};
+
+vector<Item> items;
+long long best = 0;
+
+// Sort by decreasing value/weight ratio.
+bool compare(Item a, Item b) {
+    return 1LL * a.value * b.weight > 1LL * b.value * a.weight;
+}
+
+// Find the upper bound using fractional knapsack.
+long long bound(int i, int remaining, long long profit) {
+    for (; i < (int)items.size(); i++) {
+        if (items[i].weight <= remaining) {
+            remaining -= items[i].weight;
+            profit += items[i].value;
+        } else {
+            profit += 1LL * items[i].value * remaining / items[i].weight;
+            break;
+        }
+    }
+    return profit;
+}
+
+void solve(int i, int remaining, long long profit) {
+    best = max(best, profit);
+
+    // Stop if no items remain or this branch cannot improve best.
+    if (i == (int)items.size() || bound(i, remaining, profit) <= best)
+        return;
+
+    // Branch 1: Take the current item if it fits.
+    if (items[i].weight <= remaining) {
+        solve(i + 1, remaining - items[i].weight,
+              profit + items[i].value);
+    }
+
+    // Branch 2: Skip the current item.
+    solve(i + 1, remaining, profit);
+}
+
+// Dynamic programming: store the best profit for each capacity.
+long long dynamicKnapsack(int capacity) {
+    vector<long long> dp(capacity + 1LL, 0);
+
+    for (Item item : items) {
+        // Go backwards to avoid taking an item twice.
+        for (int w = capacity; w >= item.weight; w--) {
+            dp[w] = max(dp[w], item.value + dp[w - item.weight]);
+        }
+    }
+    return dp[capacity];
+}
+
+int main() {
+    int n, capacity;
+
+    cout << "Enter number of items: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of items!\n";
+        return 0;
+    }
+
+    items.resize(n);
+    cout << "Enter weight and value of each item:\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << ": ";
+        if (!(cin >> items[i].weight >> items[i].value) ||
+            items[i].weight <= 0 || items[i].value < 0) {
+            cout << "Invalid weight or value!\n";
+            return 0;
+        }
+    }
+
+    cout << "Enter knapsack capacity: ";
+    if (!(cin >> capacity) || capacity < 0) {
+        cout << "Invalid capacity!\n";
+        return 0;
+    }
+
+    // Method 1: Dynamic programming
+    long long dpProfit = dynamicKnapsack(capacity);
+
+    // Method 2: Branch and bound
+    sort(items.begin(), items.end(), compare);
+    solve(0, capacity, 0);
+
+    cout << "\nMaximum profit (Dynamic Programming): " << dpProfit << endl;
+    cout << "Maximum profit (Branch and Bound): " << best << endl;
+    return 0;
+}
+
+/*
+THEORY:
+
+0/1 Knapsack:
+Each item is either taken completely (1) or skipped (0).
+Maximize total profit without exceeding the bag capacity.
+
+METHOD 1: DYNAMIC PROGRAMMING (DP)
+Store the best profit for each capacity in dp[w].
+For each item, choose the better of taking or skipping it:
+dp[w] = max(dp[w], value + dp[w - weight]).
+Process capacities backwards so each item is used at most once.
+Time Complexity: O(n * W)
+Auxiliary Space: O(W)
+
+METHOD 2: BRANCH AND BOUND
+Branch: Try taking or skipping the current item.
+Bound: Estimate the maximum profit using fractional knapsack.
+Prune: Skip a branch if its bound cannot beat the best profit.
+Sort by decreasing value/weight ratio before branching.
+Fractions are used only for the upper bound, not actual selection.
+Rounding the bound down is safe because profits are integers.
+Time Complexity: O(n * 2^n) worst case for this implementation.
+Auxiliary Space: O(n) for recursion.
+
+n = number of items, W = capacity.
+Both methods produce the same optimal profit.
+Input: Positive integer weights and item count, nonnegative
+integer values and capacity. Use small inputs for practicals:
+DP needs memory proportional to capacity and branch and bound
+can take exponential time.
+
+SAMPLE INPUT/OUTPUT:
+Enter number of items: 3
+Enter weight and value of each item:
+Item 1: 10 60
+Item 2: 20 100
+Item 3: 30 120
+Enter knapsack capacity: 50
+
+Maximum profit (Dynamic Programming): 220
+Maximum profit (Branch and Bound): 220
+*/

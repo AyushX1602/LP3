@@ -1,0 +1,120 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Item {
+    int weight, value;
+};
+
+vector<Item> items;
+long long best = 0;
+
+// Sort by decreasing value/weight ratio.
+bool compare(Item a, Item b) {
+    return 1LL * a.value * b.weight > 1LL * b.value * a.weight;
+}
+
+// Find the upper bound using fractional knapsack.
+long long bound(int i, int remaining, long long profit) {
+    for (; i < (int)items.size(); i++) {
+        if (items[i].weight <= remaining) {
+            remaining -= items[i].weight;
+            profit += items[i].value;
+        } else {
+            profit += 1LL * items[i].value * remaining / items[i].weight;
+            break;
+        }
+    }
+    return profit;
+}
+
+void solve(int i, int remaining, long long profit) {
+    best = max(best, profit);
+
+    // Stop if no items remain or this branch cannot improve best.
+    if (i == (int)items.size() || bound(i, remaining, profit) <= best)
+        return;
+
+    // Branch 1: Take the current item if it fits.
+    if (items[i].weight <= remaining) {
+        solve(i + 1, remaining - items[i].weight,
+              profit + items[i].value);
+    }
+
+    // Branch 2: Skip the current item.
+    solve(i + 1, remaining, profit);
+}
+
+int main() {
+    int n, capacity;
+
+    cout << "Enter number of items: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of items!\n";
+        return 0;
+    }
+
+    items.resize(n);
+    cout << "Enter weight and value of each item:\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << ": ";
+        if (!(cin >> items[i].weight >> items[i].value) ||
+            items[i].weight <= 0 || items[i].value < 0) {
+            cout << "Invalid weight or value!\n";
+            return 0;
+        }
+    }
+
+    cout << "Enter knapsack capacity: ";
+    if (!(cin >> capacity) || capacity < 0) {
+        cout << "Invalid capacity!\n";
+        return 0;
+    }
+
+    sort(items.begin(), items.end(), compare);
+    solve(0, capacity, 0);
+
+    cout << "Maximum profit: " << best << endl;
+    return 0;
+}
+
+/*
+THEORY:
+
+0/1 Knapsack:
+Each item is either selected fully or skipped.
+Maximize profit without exceeding knapsack capacity.
+
+Branch and Bound:
+Branching: Create two choices for every item - take or skip.
+Bounding: Estimate the highest possible profit in a branch.
+Pruning: Skip a branch if its bound cannot beat the best profit.
+
+Algorithm:
+1. Sort items by decreasing value/weight ratio.
+2. Calculate an upper bound using fractional knapsack.
+3. Try taking or skipping the current item.
+4. Stop exploring branches that cannot improve best.
+5. Print the maximum profit.
+
+Fractions are used ONLY to estimate the upper bound,
+never to select actual items. Since profits are integers,
+rounding the fractional bound down is safe.
+
+Time Complexity: O(n * 2^n) in the worst case for this
+implementation (up to 2^n branches, O(n) per bound).
+Auxiliary Space: O(n) for the recursive call stack.
+
+INPUT: Positive item count, positive integer weights,
+nonnegative integer values and capacity. Use whole numbers
+and small item counts for practical execution.
+
+SAMPLE INPUT/OUTPUT:
+Enter number of items: 3
+Enter weight and value of each item:
+Item 1: 10 60
+Item 2: 20 100
+Item 3: 30 120
+Enter knapsack capacity: 50
+Maximum profit: 220
+*/

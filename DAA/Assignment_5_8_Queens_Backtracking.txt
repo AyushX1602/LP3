@@ -1,0 +1,109 @@
+#include <iostream>
+#include <cstdlib>
+using namespace std;
+
+const int N = 8;
+int board[N][N] = {0};
+int fixedRow, fixedCol;
+
+// Check whether a queen can be placed here
+bool isSafe(int row, int col) {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            if (board[i][j] == 1) {
+                if (row == i || col == j ||
+                    abs(row - i) == abs(col - j))
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Place one queen in each row using backtracking
+bool solve(int row) {
+    if (row == N)
+        return true;  // All 8 queens are placed
+
+    // Skip the row containing the first queen
+    if (row == fixedRow)
+        return solve(row + 1);
+
+    for (int col = 0; col < N; col++) {
+        if (isSafe(row, col)) {
+            board[row][col] = 1;  // Place queen
+
+            if (solve(row + 1))
+                return true;
+
+            board[row][col] = 0;  // Backtrack
+        }
+    }
+    return false;
+}
+
+int main() {
+    cout << "Enter first queen's row and column (1 to 8): ";
+    if (!(cin >> fixedRow >> fixedCol) ||
+        fixedRow < 1 || fixedRow > N ||
+        fixedCol < 1 || fixedCol > N) {
+        cout << "Invalid position! Enter integers from 1 to 8.\n";
+        return 0;
+    }
+
+    // Convert positions to array indices (0 to 7)
+    fixedRow--;
+    fixedCol--;
+    board[fixedRow][fixedCol] = 1;
+
+    if (solve(0)) {
+        cout << "\nFinal 8-Queens Matrix (1 = Queen, 0 = Empty):\n";
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < N; j++)
+                cout << board[i][j] << " ";
+            cout << endl;
+        }
+    } else {
+        cout << "No solution exists for this position.\n";
+    }
+    return 0;
+}
+
+/*
+THEORY:
+
+The 8-Queens problem places 8 queens on an 8 x 8 chessboard
+so that no two queens attack each other.
+No two queens can share a row, column or diagonal.
+
+Backtracking is a technique that tries a possible choice.
+If the choice cannot lead to a solution, it undoes the
+choice and tries another one.
+
+Algorithm:
+1. Place the first queen at the given row and column.
+2. Start from the first row and skip the fixed queen's row.
+3. Find a safe column using isSafe().
+4. Place a queen and recursively solve the next row.
+5. If the next rows cannot be solved, remove the queen
+   and try another column.
+6. Stop when all rows have a queen and print the matrix.
+
+Diagonal check:
+Two positions (row, col) and (i, j) share a diagonal if
+abs(row - i) == abs(col - j).
+
+Time Complexity:
+For generalized N-Queens, O(N! * N^3) is a conservative
+upper bound for this implementation, because each search
+state tries up to N columns and each safety check scans
+an N x N matrix. The search tree itself has O(N!) states.
+Space Complexity: O(N^2) for the board, O(N) recursion stack.
+Here N = 8, so the board size is fixed.
+
+The first queen is never removed. Only one valid solution
+is printed, even if multiple solutions are possible.
+
+Sample input:
+1 1
+*/

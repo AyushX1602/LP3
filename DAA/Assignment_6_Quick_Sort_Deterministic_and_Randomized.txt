@@ -1,0 +1,138 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+// Partition using the last element as pivot
+int partition(vector<int>& a, int low, int high, long long& steps) {
+    int pivot = a[high];
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        steps++;  // Count comparisons with pivot
+        if (a[j] <= pivot) {
+            i++;
+            swap(a[i], a[j]);
+        }
+    }
+    swap(a[i + 1], a[high]);
+    return i + 1;
+}
+
+// Same Quick Sort function for both variants
+void quickSort(vector<int>& a, int low, int high,
+               bool randomized, long long& steps) {
+    if (low >= high)
+        return;
+
+    // Randomized: choose a random pivot and move it to the end
+    if (randomized) {
+        int r = low + rand() % (high - low + 1);
+        swap(a[r], a[high]);
+    }
+
+    // Deterministic: directly use the last element as pivot
+    int p = partition(a, low, high, steps);
+
+    quickSort(a, low, p - 1, randomized, steps);
+    quickSort(a, p + 1, high, randomized, steps);
+}
+
+void printArray(const vector<int>& a) {
+    for (int x : a)
+        cout << x << " ";
+    cout << endl;
+}
+
+int main() {
+    int n;
+    cout << "Enter number of elements: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of elements!\n";
+        return 0;
+    }
+
+    vector<int> a(n);
+    cout << "Enter " << n << " integers: ";
+    for (int i = 0; i < n; i++) {
+        if (!(cin >> a[i])) {
+            cout << "Invalid element!\n";
+            return 0;
+        }
+    }
+
+    // Copy original array for a fair comparison
+    vector<int> b = a;
+    long long detSteps = 0, randSteps = 0;
+    srand(time(0));
+
+    quickSort(a, 0, n - 1, false, detSteps);
+    quickSort(b, 0, n - 1, true, randSteps);
+
+    cout << "\nDeterministic Quick Sort: ";
+    printArray(a);
+    cout << "Deterministic comparisons: " << detSteps << endl;
+
+    cout << "Randomized Quick Sort: ";
+    printArray(b);
+    cout << "Randomized comparisons: " << randSteps << endl;
+
+    return 0;
+}
+
+/*
+THEORY:
+
+Quick Sort is a divide and conquer sorting algorithm.
+It selects a pivot, partitions the array, and recursively
+sorts the two parts.
+
+Deterministic Quick Sort:
+Uses a fixed rule to choose the pivot (last element here).
+
+Randomized Quick Sort:
+Chooses a random pivot from the current subarray.
+It reduces the chance of consistently unbalanced partitions.
+
+Partition:
+Move elements <= pivot to its left and larger elements
+ to its right. Return the final position of the pivot.
+
+Algorithm:
+1. Select a pivot.
+2. Partition the array around the pivot.
+3. Recursively sort the left and right parts.
+4. Stop when the subarray has zero or one element.
+
+Time Complexity (both variants):
+Best: O(n log n)
+Worst: O(n^2)
+Average: O(n log n) (deterministic, random input order)
+Expected: O(n log n) (randomized, distinct elements and
+uniform random pivot selection).
+With many equal elements, this simple partition can still
+produce unbalanced partitions, even with a random pivot.
+
+Auxiliary space per sort (recursion stack):
+O(log n) for balanced partitions, O(n) worst case.
+The demonstration also stores a second array: O(n).
+
+Analysis: Count only comparisons of an element with the pivot,
+not every operation. Both methods sort the same original input.
+Randomized comparisons may vary between executions and are not
+always fewer than deterministic comparisons.
+
+Sample input:
+5
+5 4 3 2 1
+
+Sample sorted output for both methods:
+1 2 3 4 5
+Deterministic comparisons: 10
+Randomized comparisons: varies (6 to 10 for this input).
+
+Note: Use moderate input sizes for this educational version.
+Very large sorted or duplicate-heavy arrays can cause deep recursion.
+*/

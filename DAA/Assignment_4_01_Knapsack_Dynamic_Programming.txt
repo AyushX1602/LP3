@@ -1,0 +1,86 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Item {
+    int weight, value;
+};
+
+int main() {
+    int n, capacity;
+
+    cout << "Enter number of items: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of items!\n";
+        return 0;
+    }
+
+    vector<Item> items(n);
+    cout << "Enter weight and value of each item:\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << ": ";
+        if (!(cin >> items[i].weight >> items[i].value) ||
+            items[i].weight <= 0 || items[i].value < 0) {
+            cout << "Invalid weight or value!\n";
+            return 0;
+        }
+    }
+
+    cout << "Enter knapsack capacity: ";
+    if (!(cin >> capacity) || capacity < 0) {
+        cout << "Invalid capacity!\n";
+        return 0;
+    }
+
+    // dp[w] stores the maximum profit for capacity w.
+    vector<long long> dp(capacity + 1LL, 0);
+
+    for (Item item : items) {
+        // Go backwards so each item is used at most once.
+        for (int w = capacity; w >= item.weight; w--) {
+            dp[w] = max(dp[w], item.value + dp[w - item.weight]);
+        }
+    }
+
+    cout << "Maximum profit: " << dp[capacity] << endl;
+    return 0;
+}
+
+/*
+THEORY:
+
+0/1 Knapsack:
+Select items to maximize total profit without exceeding
+knapsack capacity. Each item is either taken fully (1)
+or not taken (0). Fractions are not allowed.
+
+Dynamic Programming (DP):
+Solve smaller problems and store their answers to avoid
+repeated calculations.
+
+dp[w] = maximum profit with capacity w.
+For each item, choose the better of:
+1. Skip the item: dp[w]
+2. Take the item: value + dp[w - weight]
+
+Traverse capacities backwards so an item cannot be
+selected more than once.
+
+Time Complexity: O(n * W)
+Auxiliary DP Space: O(W)
+Total storage including items: O(n + W)
+Here n = number of items and W = knapsack capacity.
+
+INPUT: Positive item count, positive integer weights,
+nonnegative integer values and capacity. Use whole numbers
+and practical input sizes that fit available memory.
+
+SAMPLE INPUT/OUTPUT:
+Enter number of items: 3
+Enter weight and value of each item:
+Item 1: 10 60
+Item 2: 20 100
+Item 3: 30 120
+Enter knapsack capacity: 50
+Maximum profit: 220
+*/

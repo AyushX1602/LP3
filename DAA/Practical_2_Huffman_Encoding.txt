@@ -1,0 +1,134 @@
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <string>
+#include <set>
+#include <cctype>
+#include <cstdio>
+using namespace std;
+
+// A node stores a character, its frequency and two children.
+struct Node {
+    char ch;
+    long long freq;
+    Node *left, *right;
+};
+
+// Make the priority queue return the smallest frequency first.
+struct Compare {
+    bool operator()(Node *a, Node *b) {
+        return a->freq > b->freq;
+    }
+};
+
+// Print Huffman codes: left = 0, right = 1.
+void printCodes(Node *root, string code) {
+    if (root->left == nullptr && root->right == nullptr) {
+        // A single character is assigned code 0.
+        if (code == "")
+            code = "0";
+
+        cout << root->ch << "\t\t" << root->freq
+             << "\t\t" << code << endl;
+        return;
+    }
+
+    printCodes(root->left, code + "0");
+    printCodes(root->right, code + "1");
+}
+
+// Reject partial integer inputs such as 2.5 or 12abc.
+bool numberEnded() {
+    int nextChar = cin.peek();
+    return nextChar == EOF || isspace(nextChar);
+}
+
+int main() {
+    int n;
+    cout << "Enter number of characters (1 to 94): ";
+    cin >> n;
+
+    if (cin.fail() || !numberEnded() || n < 1 || n > 94) {
+        cout << "Invalid number of characters!" << endl;
+        return 0;
+    }
+
+    // Store the n leaves and n-1 internal nodes.
+    vector<Node> nodes(2 * n - 1);
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+    set<char> used;
+
+    cout << "Enter each character and its frequency (example: a 5):\n";
+    for (int i = 0; i < n; i++) {
+        string ch;
+        int freq;
+        cin >> ch >> freq;
+
+        if (cin.fail() || !numberEnded() || ch.size() != 1 || freq <= 0 ||
+            ch[0] < 33 || ch[0] > 126 || used.count(ch[0])) {
+            cout << "Invalid character or frequency!" << endl;
+            return 0;
+        }
+
+        used.insert(ch[0]);
+        nodes[i] = {ch[0], freq, nullptr, nullptr};
+        pq.push(&nodes[i]);
+    }
+
+    int next = n;
+
+    // Greedy method: repeatedly combine the two smallest frequencies.
+    while (pq.size() > 1) {
+        Node *left = pq.top();
+        pq.pop();
+
+        Node *right = pq.top();
+        pq.pop();
+
+        nodes[next] = {'#', left->freq + right->freq, left, right};
+        pq.push(&nodes[next]);
+        next++;
+    }
+
+    cout << "\nCharacter\tFrequency\tHuffman Code\n";
+    printCodes(pq.top(), "");
+
+    return 0;
+}
+
+/*
+THEORY:
+
+Huffman Encoding is a lossless data compression technique.
+It gives shorter binary codes to more frequent characters
+and longer codes to less frequent characters.
+
+Greedy Strategy:
+Choose the two nodes with the smallest frequencies at each step.
+Combine them into a new node whose frequency is their sum.
+Repeat until only one node remains (the root of the Huffman tree).
+
+Priority Queue (Min Heap):
+It helps us select the two smallest frequencies easily.
+
+Encoding:
+Move left in the tree: add 0.
+Move right in the tree: add 1.
+The path from the root to a character gives its Huffman code.
+No character code is the prefix of another character code.
+For a single character, this program assigns code 0.
+
+Time Complexity: O(n log n) for building the Huffman tree.
+Printing also takes time proportional to the total code lengths.
+Auxiliary Space: O(n) for tree, queue and recursion stack,
+excluding the temporary code strings used when printing.
+Here n is the number of distinct characters.
+
+Applications: File compression and lossless data encoding.
+
+INPUT: Number of distinct characters, then each character
+and its positive integer frequency, separated by whitespace.
+Use printable ASCII characters except spaces. Maximum 94 characters.
+OUTPUT: Each character, its frequency and its binary Huffman code.
+Equal frequencies may produce different but equally optimal codes.
+*/
